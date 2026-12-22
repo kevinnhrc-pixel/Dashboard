@@ -566,6 +566,21 @@ footer.noprint{font-size:.95rem}
 .bcrow{display:grid;grid-template-columns:1fr 8rem;gap:.8rem;align-items:end}
 .bcrow select,.bcrow input{width:100%}
 @media (max-width:520px){.bcrow{grid-template-columns:1fr}}
+/* undo button in the toast */
+#toast{display:flex;align-items:center;gap:.9rem;width:max-content;max-width:calc(100vw - 2rem);z-index:60}
+#toast.act{pointer-events:auto}
+#toast button{flex:none;background:none;border:1px solid currentColor;border-radius:2px;color:inherit;font:inherit;font-weight:700;padding:.2rem .7rem;cursor:pointer}
+#toast:not(.act) button{visibility:hidden}
+/* phones: nothing runs off the side, and the library table becomes a list */
+@media (max-width:620px){
+  .book{flex-wrap:wrap}.book label{min-width:0}.book .bi{min-width:0;overflow-wrap:anywhere}.book>.row{flex:1 0 100%;margin-left:0}
+  .wikitable thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+  .wikitable,.wikitable tbody,.wikitable tr,.wikitable td{display:block}
+  .wikitable tr{border:1px solid var(--line);padding:.7rem .8rem;margin-bottom:.6rem}
+  .wikitable td{border:0;padding:0;overflow-wrap:anywhere}
+  .wikitable td+td{display:inline-block;margin:.45rem .7rem 0 0;font-size:.9rem;color:var(--mute)}
+  .wikitable td.tgs:empty{display:none}
+}
 </style>
 </head>
 <body>
@@ -728,9 +743,18 @@ const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 const KEYS={read:"lib-read",quotes:"lib-quotes",cp:"lib-cp",nur:"lib-nur",summa:"lib-summa",bc:"lib-bc"};
 const D={read:{books:[],bible:{}},quotes:{quotes:[],topics:[]},cp:{books:[]},nur:{books:[]},summa:{books:[]},bc:{books:[]}};
 
-function toast(m){const t=$("toast");t.textContent=m;t.classList.add("on");clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove("on"),2200)}
+function toast(m,undo){const t=$("toast");t.textContent=m;t.classList.toggle("act",!!undo);
+  if(undo){const b=el("button",null,"Undo");b.type="button";b.onclick=()=>{t.classList.remove("on","act");undo()};t.append(b)}
+  t.classList.add("on");clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove("on","act"),undo?8000:2200)}
+/* put a deleted item back where it was */
+const putBack=(a,i,x)=>{if(!a.some(z=>z.id===x.id))a.splice(Math.min(i,a.length),0,x)};
+let fullAt=0;
+function saveLocal(k){
+  try{localStorage.setItem(KEYS[k],JSON.stringify(D[k]));return true}
+  catch(e){if(Date.now()-fullAt>30000){fullAt=Date.now();setTimeout(()=>toast("This browser’s storage is full. Use “Back up everything” now."),0)}return false}
+}
 function persist(k){
-  try{localStorage.setItem(KEYS[k],JSON.stringify(D[k]))}catch(e){}
+  saveLocal(k);
   queuePush(k);
 }
 function loadLocal(){for(const k in KEYS){try{const r=localStorage.getItem(KEYS[k]);if(r){const p=JSON.parse(r);if(p&&typeof p==="object")D[k]=Object.assign(D[k],p)}}catch(e){}}}
@@ -741,6 +765,8 @@ function show(v){
   if(v==="commonplace")curCP=CP;if(v==="nursing")curCP=NUR;if(v==="summa")curCP=SUMX;if(v==="bible")curCP=BC;
   document.querySelectorAll("nav button").forEach(b=>b.setAttribute("aria-selected",b.dataset.v===v));
   ["reading","quotes","commonplace","nursing","summa","bible","library"].forEach(x=>$("v-"+x).hidden=x!==v);
+  const nv=document.querySelector("nav"),tb=nv.querySelector('[data-v="'+v+'"]');
+  if(tb&&nv.scrollWidth>nv.clientWidth){const n=nv.getBoundingClientRect(),t=tb.getBoundingClientRect();nv.scrollLeft+=t.left-n.left-(n.width-t.width)/2}
   try{history.replaceState(null,"","#"+v)}catch(e){}
 }
 document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>show(b.dataset.v));
@@ -770,7 +796,8 @@ function bookCard(b){
   const t=el("span","bi");t.append(el("span","t",b.t));if(b.a)t.append(el("div","mute small",b.a));
   const lb=el("label");lb.append(cb,sp,t);
   const x=el("button","x","×");x.title="Remove";x.setAttribute("aria-label","Remove "+b.t);
-  x.onclick=()=>{D.read.books=D.read.books.filter(z=>z.id!==b.id);persist("read");renderMy()};
+  x.onclick=()=>{const i=D.read.books.findIndex(z=>z.id===b.id);D.read.books=D.read.books.filter(z=>z.id!==b.id);persist("read");renderMy();
+    toast("Removed “"+b.t+"”",()=>{putBack(D.read.books,i,b);persist("read");renderMy()})};
   c.append(lb,x);
   if(b.d){const m=el("div","row");m.append(stepper(b,()=>{persist("read");renderMy()}),stars(b));
     if(b.fin)m.append(el("span","mute small","Finished "+new Date(b.fin).toLocaleDateString(undefined,{month:"short",year:"numeric"})));c.append(m)}
@@ -796,6 +823,7 @@ $("badd").onclick=()=>{
   D.read.books.push({id:uid(),t,a:$("ba").value.trim(),d:false});
   $("bt").value="";$("ba").value="";persist("read");renderMy();$("bt").focus();
 };
+["bt","ba"].forEach(i=>$(i).addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.isComposing){e.preventDefault();$("badd").click()}}));
 function renderBible(){
   let total=0,read=0;
   [["ot",OT],["nt",NT]].forEach(([id,books])=>{
@@ -873,7 +901,8 @@ function qCard(q){
     try{navigator.clipboard.writeText(t).then(ok,()=>toast("Copy not available here"))}catch(e){toast("Copy not available here")}
   };
   const ed=el("button","sm","Edit");ed.onclick=()=>openQ(q);
-  const dl=el("button","sm","Delete");dl.onclick=()=>{if(confirm("Delete this quote?")){D.quotes.quotes=D.quotes.quotes.filter(z=>z.id!==q.id);persist("quotes");refreshQ();renderQ()}};
+  const dl=el("button","sm","Delete");dl.onclick=()=>{const i=D.quotes.quotes.findIndex(z=>z.id===q.id);D.quotes.quotes=D.quotes.quotes.filter(z=>z.id!==q.id);persist("quotes");refreshQ();renderQ();
+    toast("Quote deleted",()=>{putBack(D.quotes.quotes,i,q);persist("quotes");refreshQ();renderQ()})};
   r.append(cp,ed,dl);c.append(r);
   if(q.notes)c.append(el("div","note",q.notes));
   return c;
@@ -890,7 +919,7 @@ $("fsv").onclick=()=>{
   const text=$("fq").value.trim();if(!text){toast("Please enter the quote");return}
   const o={text,saint:$("fsa").value.trim(),source:$("fso").value.trim(),topic:$("ftp").value.trim(),
     tags:$("ftg").value.split(",").map(x=>x.trim()).filter(Boolean),notes:$("fn").value.trim(),verified:$("fv").checked};
-  if(qEdit)D.quotes.quotes.forEach(q=>{if(q.id===qEdit){if(!q.from)q.from=qkey(q.text);Object.assign(q,o)}});
+  if(qEdit)D.quotes.quotes.forEach(q=>{if(q.id===qEdit){if(!q.from)q.from=qkey(q.text);Object.assign(q,o,{edited:Date.now()})}});
   else{if(qFrom)o.from=qFrom;o.id=uid();o.created=Date.now();D.quotes.quotes.push(o)}
   persist("quotes");$("dq").close();refreshQ();renderQ();toast("Saved");
 };
@@ -1206,7 +1235,8 @@ function cFolio(){
     if(qpOpen)buildQP()}
   const meta=el("div","row noprint");meta.style.marginTop="20px";
   const pr=el("button","sm","Print this page");pr.onclick=()=>window.print();
-  const del=el("button","sm",L.rm);del.onclick=()=>{if(!confirm("Remove “"+b.title+"” and its notes?"))return;D[K].books=D[K].books.filter(x=>x.id!==b.id);cActive=(!L.shelf&&D[K].books[0])?D[K].books[0].id:null;openFor(D[K].books.find(x=>x.id===cActive));persist(K);cList();cFolio()};
+  const del=el("button","sm",L.rm);del.onclick=()=>{if(!confirm("Remove “"+b.title+"” and its notes?"))return;const di=D[K].books.findIndex(x=>x.id===b.id);D[K].books=D[K].books.filter(x=>x.id!==b.id);cActive=(!L.shelf&&D[K].books[0])?D[K].books[0].id:null;openFor(D[K].books.find(x=>x.id===cActive));persist(K);cList();cFolio();
+    toast("Removed “"+(b.title||"Untitled")+"”",()=>{putBack(D[K].books,di,b);cActive=b.id;openFor(b);persist(K);cList();cFolio()})};
   meta.append(pr,wc,el("span","sp"),el("span","mute small","Added "+new Date(b.added||Date.now()).toLocaleDateString(undefined,{year:"numeric",month:"long",day:"numeric"})),del);
   const edcol=el("div","edcol");edcol.append(toc,qp,ed);const wrap=el("div","edwrap");wrap.append(edcol,tb);w.append(ti,row,tr,tgr,orn,wrap,meta);f.append(w);
 }
@@ -1393,17 +1423,56 @@ const BC=mkCP("bc",{tabs:"bctabs",folio:"bcfolio",search:"bcs",add:"bcadd"},{non
 
 
 const SB_URL="https://lalyidesfkmjdaudqcjf.supabase.co",SB_KEY="sb_publishable_3W2DDVkK483oo23uY97B9A_YtsgT3GD";
-let sb=null,me=null;const dirty={},tm={};
+let sb=null,me=null;const tm={};
 try{if(window.supabase)sb=window.supabase.createClient(SB_URL,SB_KEY)}catch(e){}
 const status=t=>$("sy").textContent=t;
-function queuePush(k){if(!me)return;dirty[k]=1;clearTimeout(tm[k]);tm[k]=setTimeout(()=>push(k).catch(syncFail),700)}
-function syncFail(e){status("Sync problem. Changes are kept on this device.");toast("Couldn’t sync"+(e&&e.message?": "+e.message:""))}
-async function push(k){
-  if(!me)return;
-  const r=await sb.from("scriptorium").upsert({user_id:me,key:k,state:D[k],updated_at:new Date().toISOString()},{onConflict:"user_id,key"});
-  if(r.error)throw r.error;dirty[k]=0;
-  if(!Object.values(dirty).some(Boolean))status("Synced across your devices");
+/* S is kept in this browser so unsynced work survives a reload:
+   dirty[k] = edits not yet in the cloud, at[k] = the cloud version this device last matched, sent[k] = the last upload attempted */
+const SYK="lib-sync";let S={user:null,at:{},sent:{},dirty:{}};
+try{const r=JSON.parse(localStorage.getItem(SYK)||"null");if(r&&typeof r==="object")S=Object.assign(S,r)}catch(e){}
+const saveS=()=>{try{localStorage.setItem(SYK,JSON.stringify(S))}catch(e){}};
+/* one sync step at a time */
+let chain=Promise.resolve(),retryT=0;
+const run=f=>chain=chain.then(f).catch(syncFail);
+const isDirty=()=>Object.keys(S.dirty).length>0;
+function queuePush(k){S.dirty[k]=(S.dirty[k]||0)+1;saveS();if(!me)return;clearTimeout(tm[k]);tm[k]=setTimeout(()=>{tm[k]=0;run(()=>push(k))},700)}
+function flush(){if(!me)return;for(const k in tm)if(tm[k]){clearTimeout(tm[k]);tm[k]=0;run(()=>push(k))}}
+function syncFail(e){
+  if(!me)return;const off=navigator.onLine===false;
+  status(off?"Offline. Changes are saved on this device and will sync later.":"Sync problem. Changes are kept on this device and will be retried.");
+  if(!off&&!retryT)toast("Couldn’t sync"+(e&&e.message?": "+e.message:""));
+  clearTimeout(retryT);retryT=setTimeout(()=>{retryT=0;if(me)run(pull)},30000);
 }
+const sameT=(a,b)=>!!a&&!!b&&Date.parse(a)===Date.parse(b);
+const known=(k,t)=>sameT(t,S.at[k])||sameT(t,S.sent[k]);
+function synced(){if(!isDirty()){clearTimeout(retryT);retryT=0;status("Synced across your devices")}}
+async function push(k){
+  if(!me||!S.dirty[k])return;const user=me;
+  /* if another device saved since we last looked, combine first instead of overwriting it */
+  const c=await sb.from("scriptorium").select("updated_at").eq("key",k).maybeSingle();if(c.error)throw c.error;
+  if(me!==user)return;
+  if(c.data&&!known(k,c.data.updated_at))return pull();
+  const v=S.dirty[k],at=new Date().toISOString();S.sent[k]=at;saveS();
+  const r=await sb.from("scriptorium").upsert({user_id:user,key:k,state:D[k],updated_at:at},{onConflict:"user_id,key"});
+  if(r.error)throw r.error;if(me!==user)return;
+  S.at[k]=at;if(S.dirty[k]===v)delete S.dirty[k];saveS();synced();
+}
+/* combine two versions of one section: nothing that exists on only one side is dropped */
+function mergeList(L,C,mine,base,both){
+  const m=new Map(C.map(x=>[x.id,x])),out=[],seen=new Set();
+  L.forEach(l=>{const c=m.get(l.id);seen.add(l.id);if(!c){out.push(l);return}
+    const lt=l.edited||0,ct=c.edited||0,useL=lt===ct?mine:lt>ct,w=Object.assign({},useL?l:c),o=useL?c:l;
+    /* the same note was rewritten in two places: keep the older text underneath */
+    if(both&&lt>base&&ct>base&&l.html!==c.html){const wt=strip(w.html).trim(),ot=strip(o.html).trim();
+      if(ot&&!wt.includes(ot))w.html=(w.html||"")+"<h2>Other version from another device</h2>"+o.html}
+    out.push(w)});
+  C.forEach(c=>{if(!seen.has(c.id))out.push(c)});return out}
+function mergeState(k,l,c,mine,base,both){
+  const o=Object.assign({},c,l),arr=x=>Array.isArray(x)?x:[];
+  if(k==="quotes"){o.quotes=mergeList(arr(l.quotes),arr(c.quotes),mine,base,false);o.topics=[...new Set([...arr(c.topics),...arr(l.topics)])]}
+  else o.books=mergeList(arr(l.books),arr(c.books),mine,base,both);
+  if(k==="read"){o.bible={};[c.bible,l.bible].forEach(b=>{for(const n in b||{})o.bible[n]=[...new Set([...(o.bible[n]||[]),...b[n]])]})}
+  return o}
 function rerender(){renderMy();renderBible();refreshQ();renderQ();CP.render();NUR.render();SUM.render();BC.render()}
 async function legacyQuotes(){
   try{
@@ -1413,19 +1482,28 @@ async function legacyQuotes(){
     if(b.data&&Array.isArray(b.data.topics))D.quotes.topics=[...new Set([...(D.quotes.topics||[]),...b.data.topics])];
   }catch(e){}
 }
+let fresh=false;
 async function pull(){
-  if(!sb||!me)return;
-  const r=await sb.from("scriptorium").select("key,state");if(r.error)throw r.error;
-  const have={};(r.data||[]).forEach(x=>have[x.key]=x.state);
-  const up=[];
+  if(!sb||!me)return;const user=me;
+  const r=await sb.from("scriptorium").select("key,state,updated_at");if(r.error)throw r.error;
+  if(me!==user)return;
+  const other=S.user&&S.user!==me;if(other){S.at={};S.sent={}}S.user=me;
+  const have={};(r.data||[]).forEach(x=>have[x.key]=x);
+  let changed=false;
   for(const k in KEYS){
-    if(dirty[k])continue;
-    if(have[k]){D[k]=have[k];try{localStorage.setItem(KEYS[k],JSON.stringify(D[k]))}catch(e){}}
-    else{if(k==="quotes")await legacyQuotes();up.push(k)}
+    const c=have[k],d=!!S.dirty[k];
+    if(!c){if(k==="quotes"){await legacyQuotes();changed=true}S.dirty[k]=S.dirty[k]||1;continue}
+    if(known(k,c.updated_at)){S.at[k]=c.updated_at;continue}
+    const st=c.state&&typeof c.state==="object"?c.state:{},base=S.at[k];
+    if(!d&&(base||other))D[k]=Object.assign(k==="read"?{books:[],bible:{}}:k==="quotes"?{quotes:[],topics:[]}:{books:[]},st);
+    else{D[k]=mergeState(k,D[k],st,d,base?Date.parse(base):0,!!base||fresh);if(d||JSON.stringify(D[k])!==JSON.stringify(st))S.dirty[k]=(S.dirty[k]||0)+1}
+    changed=true;
+    if(saveLocal(k))S.at[k]=c.updated_at;else{delete S.at[k];S.sent[k]=c.updated_at}
   }
-  rerender();
-  for(const k of up)await push(k);
-  status("Synced across your devices");
+  fresh=false;saveS();
+  if(changed)rerender();
+  for(const k of Object.keys(S.dirty))if(k in KEYS)await push(k);
+  synced();
 }
 function authUI(){$("sin").textContent=me?"Sign out":"Sign in to sync"}
 $("sin").onclick=async()=>{if(me){try{await sb.auth.signOut()}catch(e){}}else{$("am").textContent="";$("da").showModal()}};
@@ -1442,10 +1520,11 @@ async function doAuth(up){
 $("ain").onclick=()=>doAuth(false);$("aup").onclick=()=>doAuth(true);
 if(sb){
   sb.auth.onAuthStateChange((ev,sess)=>{
-    if(sess&&sess.user){if(me!==sess.user.id){me=sess.user.id;authUI();$("da").open&&$("da").close();status("Connecting…");setTimeout(()=>pull().catch(syncFail),0)}}
+    if(sess&&sess.user){if(me!==sess.user.id){me=sess.user.id;fresh=ev==="SIGNED_IN";authUI();$("da").open&&$("da").close();status("Connecting…");setTimeout(()=>run(pull),0)}}
     else{me=null;authUI();status("Saved in this browser only.")}
   });
-  document.addEventListener("visibilitychange",()=>{if(!document.hidden&&me)pull().catch(syncFail)});
+  document.addEventListener("visibilitychange",()=>{if(document.hidden)flush();else if(me)run(pull)});
+  addEventListener("pagehide",flush);addEventListener("online",()=>{if(me)run(pull)});
 }
 
 /* ---------- AI auto-fill for quotes ---------- */
@@ -1638,7 +1717,7 @@ document.addEventListener("click",e=>{const a=e.target.closest&&e.target.closest
       const tr=el("tr"),a=el("td"),b=el("button","lk");b.type="button";b.textContent=i.title;b.onclick=()=>go(i,T);a.append(b);
       if(i.sub)a.append(el("span","mute small"," · "+i.sub));
       const sn=snip(i.body,T);if(sn)a.append(el("div","gsx",sn.slice(0,170)));
-      const g=el("td");i.tags.forEach(t=>{const c=el("button","chip",t);c.type="button";c.onclick=()=>{gs.value=t.toLowerCase();lbShown=100;renderLib()};g.append(c," ")});
+      const g=el("td","tgs");i.tags.forEach(t=>{const c=el("button","chip",t);c.type="button";c.onclick=()=>{gs.value=t.toLowerCase();lbShown=100;renderLib()};g.append(c," ")});
       tr.append(a,el("td",null,i.kind),g,el("td","small",i.when?new Date(i.when).toLocaleDateString(undefined,{year:"numeric",month:"short",day:"numeric"}):"—"));tb.append(tr)});
     $("lbm").hidden=L.length<=lbShown;
   }
