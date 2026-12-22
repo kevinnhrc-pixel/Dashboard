@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Scriptorium</title>
-<meta name="description" content="Reading tracker, saints’ quote library, commonplace book and nursing notes in one place.">
+<meta name="description" content="Saints’ quote library, commonplace book, and notes on the Summa, its commentators and the Bible.">
 <meta name="theme-color" content="#f3f5f6">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -86,39 +86,20 @@ nav button[aria-selected="true"]{background:var(--hl);color:var(--acc);font-weig
 
 /* ---------- page ---------- */
 main{max-width:72rem;margin:.6rem auto 0;padding:0 1.25rem 4rem}
-#v-reading,#v-quotes{max-width:48rem;margin:0 auto}
+#v-quotes{max-width:48rem;margin:0 auto}
 .pt{font:600 2rem/1.25 var(--fh);margin:1.4rem 0 1rem}
 footer{margin-top:3.5rem;padding-top:1.1rem;border-top:1px solid var(--line)}footer p{margin:0 0 .7rem}footer .sm{margin:0 .2rem .5rem 0}
 
-/* ---------- reading ---------- */
-.stats{display:flex;flex-wrap:wrap;gap:.6rem 2.6rem;margin-bottom:1.6rem}
-.stat{display:flex;align-items:baseline;gap:.5rem}
-.ring{font:600 1.7rem/1.2 var(--fh);font-variant-numeric:tabular-nums}
-.sub{display:inline-flex;gap:.2rem;padding:.2rem;margin-bottom:1.3rem;background:var(--soft);border-radius:var(--r)}
-.sub button{min-height:2.3rem;padding:.25rem 1.1rem;border:0;border-radius:6px;background:none;color:var(--mute)}
-.sub button[aria-pressed="true"]{background:var(--surf);color:var(--ink);font-weight:700}
-.card{background:var(--surf);border:1px solid var(--line);border-radius:var(--r)}
-.book{display:flex;flex-wrap:wrap;align-items:center;gap:.3rem .6rem;padding:.75rem .6rem .75rem 1rem;margin-bottom:.5rem}
-.book label{flex:1;min-width:0;display:flex;gap:.9rem;align-items:center;cursor:pointer}
-.spine{display:none}.bi{min-width:0;overflow-wrap:anywhere}.bi .t{font:600 1.12rem/1.4 var(--fr)}
-.book .row{flex:1 0 100%;margin:0 0 .1rem 2.15rem;gap:.5rem 1rem}
-.x{width:2.6rem;height:2.6rem;border:0;border-radius:var(--r);background:none;color:var(--mute);font-size:1.4rem;line-height:1}.x:hover{background:var(--soft);color:var(--ink)}
 .step{display:inline-flex;align-items:center;gap:.3rem}.step b{font-weight:400}
 .step button{width:2.1rem;height:2.1rem;border:1px solid var(--line);border-radius:var(--r);background:none;color:var(--acc);font-size:1.15rem;line-height:1}
-.stars button{border:0;background:none;padding:0 .12rem;font-size:1.45rem;line-height:1.4;color:var(--line)}.stars button.on{color:var(--acc)}
+.card{background:var(--surf);border:1px solid var(--line);border-radius:var(--r)}
 details{background:var(--surf);border:1px solid var(--line);border-radius:var(--r);margin-bottom:.5rem}
 summary{display:flex;justify-content:space-between;gap:.8rem;align-items:baseline;padding:.75rem 1rem;list-style:none}
 summary::-webkit-details-marker{display:none}
-details.done summary b{color:var(--ok)}
-.grp,.flt{background:none;border:0;margin:0}
-.grp>summary,.flt>summary{justify-content:flex-start;padding:.6rem 0}
-.grp>summary{font:600 1.25rem/1.3 var(--fh);margin-top:.8rem}
-.grp>summary::before,.flt>summary::before{content:"▸";color:var(--mute);font-size:.9em;width:1em}.grp[open]>summary::before,.flt[open]>summary::before{content:"▾"}
+.flt{background:none;border:0;margin:0}
+.flt>summary{justify-content:flex-start;padding:.6rem 0}
+.flt>summary::before{content:"▸";color:var(--mute);font-size:.9em;width:1em}.flt[open]>summary::before{content:"▾"}
 .flt>summary{color:var(--acc);font-weight:700}
-.chs{padding:.2rem 1rem 1rem}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(2.9rem,1fr));gap:.4rem;margin-bottom:.9rem}
-.ch{min-height:2.7rem;padding:0;border:1px solid var(--line);border-radius:6px;background:none;font-variant-numeric:tabular-nums}
-.ch:hover{border-color:var(--acc)}.ch[aria-pressed="true"]{background:var(--ok);border-color:var(--ok);color:var(--surf);font-weight:700}
 
 /* ---------- quotes ---------- */
 .q{position:relative;margin:0 0 .8rem;padding-left:2rem;font:1.24rem/var(--lh,1.7) var(--fr);white-space:pre-wrap;max-width:var(--tw,none);text-wrap:pretty;overflow-wrap:anywhere}
@@ -143,6 +124,7 @@ details.done summary b{color:var(--ok)}
 .tab,.afh{display:block;width:100%;text-align:left;border:0;border-radius:var(--r);background:none}
 .tab{position:relative;padding:.55rem .7rem .55rem 1.6rem;margin-bottom:.1rem}
 .tab::before{content:"";position:absolute;left:.65rem;top:1.12rem;width:.5rem;height:.5rem;border-radius:50%;background:var(--d,var(--mute))}
+.shelf:has(#coms) .tab b{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
 .tab b{display:block;font-weight:400;line-height:1.4;overflow-wrap:anywhere}
 .tab span{display:block;font-size:.88rem;color:var(--mute)}
 .tab:hover,.afh:hover{background:var(--soft)}
@@ -150,6 +132,7 @@ details.done summary b{color:var(--ok)}
 .tab.ar{padding-left:2.7rem}.tab.ar::before{left:1.75rem}
 .afh{display:flex;align-items:center;gap:.5rem;padding:.6rem .5rem}
 .afh .car{color:var(--mute);width:1em;flex:none}.afh b{flex:1;min-width:0;overflow-wrap:anywhere}.afh .ct{color:var(--mute);font-size:.88rem;font-variant-numeric:tabular-nums}
+.afh small{display:block;font-weight:400;color:var(--mute);font-size:.88rem}.acts{display:flex;flex-wrap:wrap;gap:.4rem;padding:.35rem 0 .8rem 1.5rem}
 .afold .tab{padding-left:2.4rem}.afold .tab::before{left:1.45rem}
 .shelf details{background:none;border:0;margin:0}.shelf summary{padding:.6rem .4rem;border-radius:var(--r);font-weight:700}.shelf summary:hover{background:var(--soft)}
 .shelf summary small{font-weight:400;font-size:.85rem;color:var(--mute);white-space:nowrap}
@@ -253,7 +236,6 @@ dialog textarea{min-height:9rem;font:1.12rem/1.6 var(--fr)}
 @media (max-width:620px){
   .qnl{display:none}.qn{width:2.6rem;padding:0;font-size:1.3rem}
   #qlist .card,.qotd{padding:1.1rem 1.1rem .8rem}.q{font-size:1.16rem;padding-left:1.6rem}#qlist .card>div,#qlist .card>.sm,.qotd>div:last-child{margin-left:0}
-  .book .row{margin-left:0}
   #qlist .row{gap:.4rem}#qlist .row .sp{flex:1 0 100%;height:0}#qlist .row .sm:first-of-type{margin-left:0}
   .bar input[type=search],.bar input[type=text]{flex-basis:10rem}.bar select{flex-basis:7rem}
   .bcrow{grid-template-columns:1fr;gap:0}
@@ -299,33 +281,16 @@ dialog textarea{min-height:9rem;font:1.12rem/1.6 var(--fr)}
   <h1>Scriptorium</h1>
   <div class="gs" role="search"><label for="gsq" class="sr">Search all quotes and notes</label><input id="gsq" type="search" role="combobox" aria-expanded="false" aria-controls="gsr" aria-autocomplete="list" placeholder="Search everything" autocomplete="off"><div id="gsr" role="listbox" aria-label="Search results" hidden></div><div id="gsl" class="sr" role="status" aria-live="polite"></div></div>
   <nav role="tablist">
-    <button role="tab" data-v="reading" aria-selected="true"><svg class="ic" viewBox="0 0 24 24"><path d="M4 4h6a2 2 0 0 1 2 2v14a2 2 0 0 0-2-2H4zM20 4h-6a2 2 0 0 0-2 2v14a2 2 0 0 1 2-2h6z"/></svg>Reading</button>
-    <button role="tab" data-v="quotes" aria-selected="false"><svg class="ic" viewBox="0 0 24 24"><path d="M12 3v18M6.5 9h11"/></svg>Saints’ Quotes</button>
+    <button role="tab" data-v="quotes" aria-selected="true"><svg class="ic" viewBox="0 0 24 24"><path d="M12 3v18M6.5 9h11"/></svg>Saints’ Quotes</button>
     <button role="tab" data-v="commonplace" aria-selected="false"><svg class="ic" viewBox="0 0 24 24"><path d="M20 4C10 4 6 10 6 16l-2 4M6 16c6 0 11-4 14-12M9 13h5"/></svg>Commonplace</button>
-    <button role="tab" data-v="nursing" aria-selected="false"><svg class="ic" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/><circle cx="12" cy="12" r="9"/></svg>Nursing</button>
     <button role="tab" data-v="summa" aria-selected="false"><svg class="ic" viewBox="0 0 24 24"><path d="M12 3v18M6.5 9h11"/><path d="M5 21h14"/></svg>Summa</button>
+    <button role="tab" data-v="commentaries" aria-selected="false"><svg class="ic" viewBox="0 0 24 24"><path d="M4 5h16v11H11l-5 4v-4H4zM8 9h8M8 12h5"/></svg>Commentaries</button>
     <button role="tab" data-v="bible" aria-selected="false"><svg class="ic" viewBox="0 0 24 24"><path d="M5 4h12a2 2 0 0 1 2 2v14H7a2 2 0 0 1-2-2zM12 7v7M9.5 10h5"/></svg>Bible</button>
     <button role="tab" data-v="library" aria-selected="false"><svg class="ic" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg>Library</button>
   </nav>
 </header>
 <main id="main" tabindex="-1">
-<section id="v-reading"><div class="pt" role="heading" aria-level="2">Reading</div>
-  <div class="stats" id="stats"></div>
-  <div class="sub"><button data-r="my" aria-pressed="true">My books</button><button data-r="bible" aria-pressed="false">Bible chapters</button></div>
-  <div id="r-my">
-    <div class="bar"><input type="text" id="bt" placeholder="Book title" aria-label="Book title"><input type="text" id="ba" placeholder="Author (optional)" aria-label="Author"><button class="btn" id="badd">Add book</button></div>
-    <div class="bar"><input type="search" id="bs" placeholder="Search your books…" aria-label="Search books"><select id="bf" aria-label="Filter"><option value="">All</option><option value="r">Still reading</option><option value="d">Finished</option></select></div>
-    <div class="prog" hidden><i id="mybar"></i></div><p class="mute small" id="mystat" hidden></p><div id="mylist"></div>
-  </div>
-  <div id="r-bible" hidden>
-    <div class="bar"><button class="sm" id="bx">Expand all</button><button class="sm" id="bc">Collapse all</button></div>
-    <div class="prog"><i id="bbar"></i></div><p class="mute small" id="bstat"></p>
-    <h2>Old Testament</h2><div id="ot"></div><h2>New Testament</h2><div id="nt"></div>
-    <p class="mute small">73 books. Chapter counts follow the New American Bible, Revised Edition.</p>
-  </div>
-</section>
-
-<section id="v-quotes" hidden><div class="pt" role="heading" aria-level="2">Saints’ Quotes</div>
+<section id="v-quotes"><div class="pt" role="heading" aria-level="2">Saints’ Quotes</div>
   <div id="qotd"></div>
   <div class="bar"><input type="search" id="qs" placeholder="Search quotes, saints, sources, notes…" aria-label="Search"><button class="btn" id="qadd">+ Add quote</button></div>
   <details class="flt" id="qflt"><summary>Filter and sort</summary>
@@ -343,16 +308,16 @@ dialog textarea{min-height:9rem;font:1.12rem/1.6 var(--fr)}
     <div id="folio"></div>
   </div>
 </section>
-<section id="v-nursing" hidden><div class="pt" role="heading" aria-level="2">Nursing notes</div>
-  <div class="cp">
-    <aside class="shelf"><input type="search" id="ns" placeholder="Search nursing notes…" aria-label="Search nursing notes"><div id="ntabs"></div><button class="btn" id="nadd">+ Add a topic</button></aside>
-    <div id="nfolio"></div>
-  </div>
-</section>
 <section id="v-summa" hidden><div class="pt" role="heading" aria-level="2">Summa</div>
   <div class="cp">
     <aside class="shelf"><div id="stabs"></div><input id="ssrch" hidden><button id="sadd" hidden></button></aside>
     <div id="sfolio"></div>
+  </div>
+</section>
+<section id="v-commentaries" hidden><div class="pt" role="heading" aria-level="2">Commentaries on the Summa</div>
+  <div class="cp">
+    <aside class="shelf"><input type="search" id="coms" placeholder="Search commentaries…" aria-label="Search commentaries"><div id="comtabs"></div><button class="btn" id="comadd">+ Add a commentator</button></aside>
+    <div id="comfolio"></div>
   </div>
 </section>
 <section id="v-bible" hidden><div class="pt" role="heading" aria-level="2">Bible commentary</div><p class="hat mute">Notes are kept chapter by chapter. Passages worth keeping can be sent to <a href="#quotes" data-go="quotes">Saints’ Quotes</a> with the ❝ Quotes button.</p>
@@ -363,7 +328,7 @@ dialog textarea{min-height:9rem;font:1.12rem/1.6 var(--fr)}
 </section>
 <section id="v-library" hidden>
   <div class="pt" role="heading" aria-level="2">Library</div>
-  <div class="bar"><input type="search" id="lbs" placeholder="Filter by words…" aria-label="Filter the library by words"><select id="lbtp" aria-label="Type"><option value="">All types</option><option>Quote</option><option>Commonplace</option><option>Nursing</option><option>Summa</option><option>Bible commentary</option></select><select id="lbg" aria-label="Tag"><option value="">All tags</option></select><select id="lbo" aria-label="Sort"><option value="rec">Recently edited</option><option value="ttl">Title A to Z</option><option value="old">Oldest first</option></select></div>
+  <div class="bar"><input type="search" id="lbs" placeholder="Filter by words…" aria-label="Filter the library by words"><select id="lbtp" aria-label="Type"><option value="">All types</option><option>Quote</option><option>Commonplace</option><option>Summa</option><option>Commentary</option><option>Bible commentary</option></select><select id="lbg" aria-label="Tag"><option value="">All tags</option></select><select id="lbo" aria-label="Sort"><option value="rec">Recently edited</option><option value="ttl">Title A to Z</option><option value="old">Oldest first</option></select></div>
   <p class="mute small" id="lbc" role="status"></p>
   <div class="tw"><table class="wikitable"><thead><tr><th scope="col">Title</th><th scope="col">Type</th><th scope="col">Tags</th><th scope="col">Last edited</th></tr></thead><tbody id="lbb"></tbody></table></div>
   <p><button class="sm" id="lbm" hidden>Show more</button></p>
@@ -381,9 +346,24 @@ dialog textarea{min-height:9rem;font:1.12rem/1.6 var(--fr)}
   <div class="fld"><label for="dbct2">Tags (comma separated)</label><input id="dbct2"></div>
   <div class="row"><span class="sp"></span><button type="button" class="sm" id="dbcx">Cancel</button><button type="button" class="btn" id="dbcsv">Add chapter</button></div>
 </dialog>
+<dialog id="dca" aria-labelledby="dcat">
+  <h2 id="dcat">Add a commentator</h2>
+  <label for="dcan">Author</label><input id="dcan" placeholder="e.g. Cajetan" autocomplete="off">
+  <label for="dcaw">Work (optional)</label><input id="dcaw" placeholder="e.g. Commentary on the Summa Theologiae" autocomplete="off">
+  <div class="row"><button type="button" class="sm" id="dcad">Remove commentator</button><span class="sp"></span><button type="button" class="sm" id="dcax">Cancel</button><button type="button" class="btn" id="dcas">Add commentator</button></div>
+</dialog>
+<dialog id="dcr" aria-labelledby="dcrt">
+  <h2 id="dcrt">Add an article</h2>
+  <p class="mute small" id="dcrw"></p>
+  <label for="dcrp">Part of the Summa</label><select id="dcrp"></select>
+  <div id="dcrs"><label for="dcrq">Question</label><select id="dcrq"></select>
+  <label for="dcra">Article</label><select id="dcra"></select></div>
+  <div id="dcro" hidden><label for="dcrn">Title</label><input id="dcrn" placeholder="e.g. Preface" autocomplete="off"></div>
+  <div class="row"><span class="sp"></span><button type="button" class="sm" id="dcrx">Cancel</button><button type="button" class="btn" id="dcrv">Add article</button></div>
+</dialog>
 <dialog id="dn" aria-labelledby="dnt">
   <h2 id="dnt">New note</h2>
-  <label for="dns">Add to</label><select id="dns"><option value="cp">Commonplace book</option><option value="nur">Nursing notes</option><option value="bc">Bible commentary</option><option value="q">Saints’ Quotes</option></select>
+  <label for="dns">Add to</label><select id="dns"><option value="cp">Commonplace book</option><option value="bc">Bible commentary</option><option value="q">Saints’ Quotes</option></select>
   <div class="fld"><label for="dnti">Title</label><input id="dnti"></div>
   <div class="fld"><label for="dna" id="dnal">Author (optional)</label><input id="dna"></div>
   <label for="dnb" id="dnbl">Note</label><textarea id="dnb"></textarea>
@@ -417,16 +397,14 @@ dialog textarea{min-height:9rem;font:1.12rem/1.6 var(--fr)}
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script>
-const OT=[["Genesis",50],["Exodus",40],["Leviticus",27],["Numbers",36],["Deuteronomy",34],["Joshua",24],["Judges",21],["Ruth",4],["1 Samuel",31],["2 Samuel",24],["1 Kings",22],["2 Kings",25],["1 Chronicles",29],["2 Chronicles",36],["Ezra",10],["Nehemiah",13],["Tobit",14],["Judith",16],["Esther",10],["1 Maccabees",16],["2 Maccabees",15],["Job",42],["Psalms",150],["Proverbs",31],["Ecclesiastes",12],["Song of Songs",8],["Wisdom",19],["Sirach",51],["Isaiah",66],["Jeremiah",52],["Lamentations",5],["Baruch",6],["Ezekiel",48],["Daniel",14],["Hosea",14],["Joel",4],["Amos",9],["Obadiah",1],["Jonah",4],["Micah",7],["Nahum",3],["Habakkuk",3],["Zephaniah",3],["Haggai",2],["Zechariah",14],["Malachi",3]];
-const NT=[["Matthew",28],["Mark",16],["Luke",24],["John",21],["Acts",28],["Romans",16],["1 Corinthians",16],["2 Corinthians",13],["Galatians",6],["Ephesians",6],["Philippians",4],["Colossians",4],["1 Thessalonians",5],["2 Thessalonians",3],["1 Timothy",6],["2 Timothy",4],["Titus",3],["Philemon",1],["Hebrews",13],["James",5],["1 Peter",5],["2 Peter",3],["1 John",5],["2 John",1],["3 John",1],["Jude",1],["Revelation",22]];
 const DEFT=["Prayer","Humility","Suffering","Charity","Hope","Faith","The Eucharist","Death","Mercy","Virtue"];
 const TRAD={"":["No tradition set","#8a785a"],thomistic:["Thomistic & Scholastic","#c9a034"],carmelite:["Carmelite & Contemplative","#9a6b47"],patristic:["Patristic","#b0443d"],scriptural:["Scriptural","#6a68b0"],magisterial:["Magisterial & Conciliar","#4f8a5f"]};
 
 const $=id=>document.getElementById(id);
 const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
-const KEYS={read:"lib-read",quotes:"lib-quotes",cp:"lib-cp",nur:"lib-nur",summa:"lib-summa",bc:"lib-bc"};
-const D={read:{books:[],bible:{}},quotes:{quotes:[],topics:[]},cp:{books:[]},nur:{books:[]},summa:{books:[]},bc:{books:[]}};
+const KEYS={read:"lib-read",quotes:"lib-quotes",cp:"lib-cp",nur:"lib-nur",summa:"lib-summa",bc:"lib-bc",com:"lib-com"};
+const D={read:{books:[],bible:{}},quotes:{quotes:[],topics:[]},cp:{books:[]},nur:{books:[]},summa:{books:[]},bc:{books:[]},com:{authors:[],books:[]}};
 
 function toast(m,undo){const t=$("toast");t.textContent=m;t.classList.toggle("act",!!undo);
   if(undo){const b=el("button",null,"Undo");b.type="button";b.onclick=()=>{t.classList.remove("on","act");undo()};t.append(b)}
@@ -446,92 +424,18 @@ function loadLocal(){for(const k in KEYS){try{const r=localStorage.getItem(KEYS[
 
 /* ---------- tabs ---------- */
 function show(v){
-  if(v!=="commonplace"&&v!=="nursing"&&v!=="summa"&&v!=="bible")document.body.classList.remove("fs");
-  if(v==="commonplace")curCP=CP;if(v==="nursing")curCP=NUR;if(v==="summa")curCP=SUMX;if(v==="bible")curCP=BC;
+  if(v==="quotes"||v==="library")document.body.classList.remove("fs");
+  if(v==="commonplace")curCP=CP;if(v==="commentaries")curCP=COM;if(v==="summa")curCP=SUMX;if(v==="bible")curCP=BC;
   document.querySelectorAll("nav button").forEach(b=>b.setAttribute("aria-selected",b.dataset.v===v));
-  ["reading","quotes","commonplace","nursing","summa","bible","library"].forEach(x=>$("v-"+x).hidden=x!==v);
+  ["quotes","commonplace","summa","commentaries","bible","library"].forEach(x=>$("v-"+x).hidden=x!==v);
   const nv=document.querySelector("nav"),tb=nv.querySelector('[data-v="'+v+'"]');
   if(tb&&nv.scrollWidth>nv.clientWidth){const n=nv.getBoundingClientRect(),t=tb.getBoundingClientRect();nv.scrollLeft+=t.left-n.left-(n.width-t.width)/2}
   try{history.replaceState(null,"","#"+v)}catch(e){}
 }
 document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>show(b.dataset.v));
 
-/* ---------- reading ---------- */
-const openBk=new Set();
-document.querySelectorAll(".sub button").forEach(b=>b.onclick=()=>{
-  document.querySelectorAll(".sub button").forEach(x=>x.setAttribute("aria-pressed",x===b));
-  $("r-my").hidden=b.dataset.r!=="my";$("r-bible").hidden=b.dataset.r!=="bible";
-});
-const hue=t=>{let h=0;for(const c of t)h=(h*31+c.charCodeAt(0))%360;return h};
 function stepper(o,cb){const w=el("span","step"),m=el("button",null,"−"),p=el("button",null,"+");m.type=p.type="button";m.setAttribute("aria-label","Fewer reads");p.setAttribute("aria-label","More reads");
   m.onclick=()=>{o.n=Math.max(1,(o.n||1)-1);cb()};p.onclick=()=>{o.n=(o.n||1)+1;cb()};w.append(m,el("b",null,(o.n||1)+"× read"),p);return w}
-function stars(b){const w=el("span","stars");for(let i=1;i<=5;i++){const s=el("button",b.r>=i?"on":"","★");s.type="button";s.setAttribute("aria-label",i+" stars");s.onclick=()=>{b.r=b.r===i?0:i;persist("read");renderMy()};w.append(s)}return w}
-function renderStats(){
-  const B=D.read.books,fin=B.filter(b=>b.d),reads=fin.reduce((a,b)=>a+(b.n||1),0);let ch=0,tot=0;
-  [...OT,...NT].forEach(([n,c])=>{tot+=c;ch+=(D.read.bible[n]||[]).length});
-  const bp=100*ch/tot,s=$("stats");s.textContent="";
-  [[B.length?100*fin.length/B.length:0,fin.length+"/"+B.length,"Books finished"],[B.length?Math.min(100,100*reads/B.length):0,reads,"Total reads"],[bp,Math.round(bp)+"%","Bible read"]].forEach(([p,v,l])=>{
-    const t=el("div","stat"),r=el("div","ring",v);r.style.setProperty("--p",p);t.append(r,el("span","mute small",l));s.append(t)});
-}
-const gOpen={u:true,f:true};
-function bookCard(b){
-  const c=el("div","card book"+(b.d?" done":"")),cb=el("input");cb.type="checkbox";cb.checked=!!b.d;
-  cb.onchange=()=>{b.d=cb.checked;if(b.d){b.n=b.n||1;b.fin=Date.now()}persist("read");renderMy()};
-  const sp=el("div","spine",(b.t[0]||"?").toUpperCase());sp.style.setProperty("--h",hue(b.t));
-  const t=el("span","bi");t.append(el("span","t",b.t));if(b.a)t.append(el("div","mute small",b.a));
-  const lb=el("label");lb.append(cb,sp,t);
-  const x=el("button","x","×");x.title="Remove";x.setAttribute("aria-label","Remove "+b.t);
-  x.onclick=()=>{const i=D.read.books.findIndex(z=>z.id===b.id);D.read.books=D.read.books.filter(z=>z.id!==b.id);persist("read");renderMy();
-    toast("Removed “"+b.t+"”",()=>{putBack(D.read.books,i,b);persist("read");renderMy()})};
-  c.append(lb,x);
-  if(b.d){const m=el("div","row");m.append(stepper(b,()=>{persist("read");renderMy()}),stars(b));
-    if(b.fin)m.append(el("span","mute small","Finished "+new Date(b.fin).toLocaleDateString(undefined,{month:"short",year:"numeric"})));c.append(m)}
-  return c;
-}
-function renderMy(){
-  const L=$("mylist"),B=D.read.books;L.textContent="";renderStats();
-  const done=B.filter(b=>b.d).length;
-  $("mystat").textContent=B.length?done+" of "+B.length+" read":"";
-  $("mybar").style.width=B.length?100*done/B.length+"%":"0";
-  if(!B.length){L.append(el("div","empty","No books yet. Add one above to start your list."));return}
-  const q=$("bs").value.trim().toLowerCase(),f=$("bf").value;
-  const V=B.filter(b=>(!q||(b.t+" "+(b.a||"")).toLowerCase().includes(q))&&(!f||(f==="d")===!!b.d));
-  if(!V.length){L.append(el("div","empty","No books match."));return}
-  [["u","Still reading",V.filter(b=>!b.d)],["f","Finished",V.filter(b=>b.d)]].forEach(([k,ti,A])=>{
-    if(!A.length)return;const d=el("details","grp");d.open=gOpen[k];d.ontoggle=()=>{gOpen[k]=d.open};
-    const sm=el("summary");sm.append(el("b",null,ti),el("span","mute small",A.length));d.append(sm);A.forEach(b=>d.append(bookCard(b)));L.append(d)});
-}
-$("bs").oninput=renderMy;$("bf").onchange=renderMy;
-$("bx").onclick=()=>{[...OT,...NT].forEach(([n])=>openBk.add(n));renderBible()};$("bc").onclick=()=>{openBk.clear();renderBible()};
-$("badd").onclick=()=>{
-  const t=$("bt").value.trim();if(!t)return;
-  D.read.books.push({id:uid(),t,a:$("ba").value.trim(),d:false});
-  $("bt").value="";$("ba").value="";persist("read");renderMy();$("bt").focus();
-};
-["bt","ba"].forEach(i=>$(i).addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.isComposing){e.preventDefault();$("badd").click()}}));
-function renderBible(){
-  let total=0,read=0;
-  [["ot",OT],["nt",NT]].forEach(([id,books])=>{
-    const box=$(id);box.textContent="";
-    books.forEach(([name,n])=>{
-      const got=new Set(D.read.bible[name]||[]);total+=n;read+=got.size;
-      const d=el("details",got.size===n?"done":"");d.open=openBk.has(name);
-      d.ontoggle=()=>{d.open?openBk.add(name):openBk.delete(name)};
-      const s=el("summary");s.append(el("b",null,name),el("span","mute small",got.size+" / "+n));d.append(s);
-      const g=el("div","grid");
-      for(let c=1;c<=n;c++){
-        const b=el("button","ch",c);b.type="button";b.setAttribute("aria-pressed",got.has(c));b.setAttribute("aria-label",name+" chapter "+c);
-        b.onclick=()=>{const z=new Set(D.read.bible[name]||[]);z.has(c)?z.delete(c):z.add(c);D.read.bible[name]=[...z];persist("read");renderBible()};
-        g.append(b);
-      }
-      const all=el("button","btn ghost",got.size===n?"Clear book":"Mark whole book read");all.type="button";
-      all.onclick=()=>{D.read.bible[name]=got.size===n?[]:Array.from({length:n},(_,i)=>i+1);persist("read");renderBible()};
-      const w=el("div","chs");w.append(g,all);d.append(w);box.append(d);
-    });
-  });
-  $("bstat").textContent=read+" of "+total+" chapters read";
-  $("bbar").style.width=100*read/total+"%";renderStats();
-}
 
 /* ---------- quotes ---------- */
 let qEdit=null,tagF="",qFrom="";
@@ -713,14 +617,14 @@ function cFolio(){
   const ti=el("input","ti");ti.value=b.title;ti.placeholder=L.title;ti.setAttribute("aria-label","Title");if(L.fixed)ti.readOnly=true;
   ti.oninput=()=>{b.title=ti.value;persist(K);cList()};
   const row=el("div","row");row.style.alignItems="center";row.append(el("span","mute",L.by));
-  const au=el("input","au");au.value=b.author||"";au.placeholder=L.auth;au.setAttribute("aria-label","Author");if(L.fixed)au.readOnly=true;au.oninput=()=>{b.author=au.value;persist(K);openFor(b);cList()};
+  const au=el("input","au");au.value=b.author||"";au.placeholder=L.auth;au.setAttribute("aria-label","Author");if(L.fixed||L.fixedAu)au.readOnly=true;au.oninput=()=>{b.author=au.value;persist(K);openFor(b);cList()};
   const pill=el("div","pill");
   L.states.forEach(s=>{const x=el("button",b.status===s?"on":"",s);x.onclick=()=>{b.status=s;persist(K);cFolio()};pill.append(x)});
   row.append(au,pill);if(L.stepper&&b.status==="finished")row.append(stepper(b,()=>{persist(K);cFolio()}));
   const tr=el("div","row");tr.append(el("span","mute small",L.cat));
   const sel=el("select");sel.setAttribute("aria-label",L.cat);
   for(const k in TR){const o=el("option",null,TR[k][0]);o.value=k;sel.append(o)}
-  sel.value=b.trad||"";sel.onchange=()=>{b.trad=sel.value;persist(K);cList()};tr.append(sel);
+  sel.value=b.trad||"";sel.onchange=()=>{b.trad=sel.value;persist(K);cList()};tr.append(sel);if(Object.keys(TR).length<2)tr.hidden=true;
   const tgr=el("div","row"),tgi=el("input","tgi");tgi.value=(b.tags||[]).join(", ");tgi.placeholder="Tags, separated by commas";tgi.setAttribute("aria-label","Tags, comma separated");tgi.oninput=()=>{b.tags=tgi.value.split(",").map(x=>x.trim()).filter(Boolean);persist(K)};tgr.append(el("span","mute small","Tags"),tgi);
   const orn=el("div","orn");orn.innerHTML="<i></i><svg width='16' height='16' viewBox='0 0 16 16'><path d='M7 0H9V6H15V9H9V16H7V9H1V6H7Z' fill='currentColor'/></svg><i></i>";
   const tb=el("div","tb"),bt=[];const cap=l=>tb.append(el("span","sep",l));
@@ -934,7 +838,7 @@ function cFolio(){
   const edcol=el("div","edcol");edcol.append(toc,qp,ed);const wrap=el("div","edwrap");wrap.append(edcol,tb);w.append(ti,row,tr,tgr,orn,wrap,meta);
   if(rd){
     ed.contentEditable="false";
-    const by=[(b.author||"").trim(),b.trad&&TR[b.trad]?TR[b.trad][0]:"",b.status||""].filter(Boolean).join(" · "),tg=(b.tags||[]).filter(Boolean);
+    const by=[(b.author||"").trim(),b.cite||"",b.trad&&TR[b.trad]?TR[b.trad][0]:"",b.status||""].filter(Boolean).join(" · "),tg=(b.tags||[]).filter(Boolean);
     [ti,row,tr,tgr].forEach(n=>n.remove());nh.append(el("h2","ti",b.title||"Untitled"),eb);
     orn.before(nh);if(by)orn.before(el("p","by",by));if(tg.length)orn.before(el("p","by small","Tags: "+tg.join(", ")));
     del.hidden=true;
@@ -952,8 +856,6 @@ $(IDS.add).onclick=()=>{
 
 return{list:cList,folio:cFolio,active:()=>cActive,open(id){const b=D[K].books.find(x=>x.id===id);if(!b)return false;cTerm="";const s=$(IDS.search);if(s)s.value="";cActive=id;openFor(b);cList();cFolio();pane(true);return true},add(title,html,author,tags){const b={id:uid(),title:title,author:author||"",status:L.states[0],trad:"",html:html||"",tags:tags||[],added:new Date().toISOString(),edited:Date.now()};D[K].books.push(b);persist(K);return b.id},render(){if(!D[K].books.some(b=>b.id===cActive))cActive=(!L.shelf&&D[K].books[0])?D[K].books[0].id:null;openFor(D[K].books.find(b=>b.id===cActive));cList();cFolio()}}}
 const CP=mkCP("cp",{tabs:"ctabs",folio:"folio",search:"cs",add:"cadd"},{none:"No books to show.",pick:"Select a book from the shelf.",bare:"The shelf is bare. Add a book to begin your first commonplace page.",title:"Book title",by:"by",auth:"Author",states:["reading","finished"],stepper:true,cat:"Tradition",rm:"Remove book",p1:"Book title",p2:"Author (optional)",group:true,qx:true},TRAD);
-const NTR={"":["No category set","#8a785a"],medsurg:["Medical-Surgical","#b0443d"],peds:["Pediatrics","#c9a034"],nicu:["NICU & Maternal-Newborn","#6a68b0"],community:["Community Health","#4f8a5f"],pharm:["Pharmacology","#9a6b47"],leadership:["Leadership & Ethics","#5b86a8"],nclex:["NCLEX Prep","#a85b8a"]};
-const NUR=mkCP("nur",{tabs:"ntabs",folio:"nfolio",search:"ns",add:"nadd"},{none:"No notes to show.",pick:"Select a topic from the shelf.",bare:"The shelf is bare. Add a course or topic to begin your first nursing notes.",title:"Course or topic",by:"for",auth:"Course / source (optional)",states:["studying","mastered"],stepper:false,cat:"Subject area",rm:"Remove topic",p1:"Course or topic (e.g. Heart Failure)",p2:"Course or source (optional)"},NTR);
 let curCP=CP;
 /* ---------- backup ---------- */
 $("bkx").onclick=()=>save("scriptorium-backup.json",JSON.stringify(D,null,2),"application/json");
@@ -963,9 +865,9 @@ $("bkf").onchange=e=>{
   r.onload=()=>{try{
     const d=JSON.parse(r.result);if(!d||!d.read||!d.quotes||!d.cp)throw 0;
     if(!confirm("Replace everything on this device with this backup?"))return;
-    for(const k in KEYS)D[k]=d[k]||(k==="nur"||k==="bc"?{books:[]}:D[k]);
+    for(const k in KEYS)D[k]=d[k]||(k==="nur"||k==="bc"||k==="com"?{books:[]}:D[k]);
     for(const k in KEYS)persist(k);
-    renderMy();renderBible();refreshQ();renderQ();CP.render();NUR.render();SUM.render();BC.render();toast("Backup restored");
+    refreshQ();renderQ();CP.render();SUM.render();COM.render();BC.render();toast("Backup restored");
   }catch(x){toast("That file is not a Scriptorium backup")}e.target.value=""};
   r.readAsText(f);
 };
@@ -1061,6 +963,83 @@ X.render=()=>{migrate();render()};
 return X;
 })();
 const SUM=SUMX;
+/* ---------- Commentaries: your own commentators, each with the articles you add ---------- */
+const COM=(()=>{
+  const FK="lib-folders-com";let open=new Set(),lastA=null,sel=null,act=()=>null,eA=null,forA=null;
+  try{open=new Set(JSON.parse(localStorage.getItem(FK)||"[]"))}catch(e){}
+  const saveF=()=>{try{localStorage.setItem(FK,JSON.stringify([...open]))}catch(e){}};
+  const OWN="own",part=p=>SUMMA.find(x=>x.id===p),A=()=>D.com.authors;
+  /* every article needs its commentator, even if another device removed the name */
+  function norm(){if(!Array.isArray(D.com.authors))D.com.authors=[];
+    D.com.books.forEach(b=>{if(!A().some(a=>a.id===b.aid))A().push({id:b.aid,name:b.author||"Unknown",work:""})})}
+  const rank=b=>{const [p,q,a]=(b.ref||"9").split(":").map(Number);return p*1e6+(q||0)*1e3+(a||0)};
+  const arts=id=>D.com.books.filter(b=>b.aid===id).sort((x,y)=>rank(x)-rank(y)||(x.title||"").localeCompare(y.title||""));
+  function shelf(box,pick,active){
+    sel=pick;act=active;norm();box.textContent="";
+    const cur=D.com.books.find(b=>b.id===act());
+    if(cur&&cur.id!==lastA){open.add(cur.aid);saveF()}lastA=cur?cur.id:null;
+    const t=$("coms").value.trim().toLowerCase();let shown=0;
+    [...A()].sort((x,y)=>x.name.localeCompare(y.name)).forEach(a=>{
+      const all=arts(a.id),nm=(a.name+" "+(a.work||"")).toLowerCase().includes(t);
+      const L=!t||nm?all:all.filter(b=>[b.title,b.cite,(b.tags||[]).join(" "),strip(b.html)].join(" ").toLowerCase().includes(t));
+      if(t&&!nm&&!L.length)return;shown++;
+      const on=!!t||open.has(a.id),f=el("div","afold"),h=el("button","afh");h.type="button";h.setAttribute("aria-expanded",on);
+      const n=el("b",null,a.name);if(a.work)n.append(el("small",null,a.work));
+      h.append(el("span","car",on?"▾":"▸"),n,el("span","ct",String(all.length)));
+      h.onclick=()=>{open.has(a.id)?open.delete(a.id):open.add(a.id);saveF();shelf(box,pick,active)};f.append(h);
+      if(on){
+        L.forEach(b=>{const x=el("button","tab"+(b.id===act()?" on":""));x.type="button";x.style.setProperty("--d",{read:"#8a785a",commented:"#c9a034",mastered:"#4f8a5f"}[b.status]||"var(--line)");
+          x.append(el("b",null,b.title||"Untitled"));if(b.cite)x.append(el("span",null,b.cite));x.onclick=()=>sel(b.id);f.append(x)});
+        const w=el("div","acts"),p=el("button","sm","+ Add article"),e=el("button","sm","Edit author");p.type=e.type="button";e.setAttribute("aria-label","Edit "+a.name);
+        p.onclick=()=>addArt(a.id);e.onclick=()=>authorDlg(a);w.append(p,e);f.append(w)}
+      box.append(f)});
+    if(!shown)box.append(el("p","sp",t?"Nothing matches.":"No commentators yet."));
+  }
+  const X=mkCP("com",{tabs:"comtabs",folio:"comfolio",search:"coms",add:"comadd"},{none:"",pick:"Choose an article, or add one under a commentator.",bare:"Add a commentator, then add the articles you want to write about.",title:"Title",by:"by",auth:"Commentator",states:["read","commented","mastered"],stepper:false,cat:"",rm:"Remove article",p1:"",p2:"",shelf,fixedAu:true,qx:true,
+    qsrc:b=>{const a=A().find(z=>z.id===b.aid);return[a&&a.work,b.cite?"on "+b.cite:b.title].filter(Boolean).join(", ")}},{"":["","#8a785a"]});
+
+  /* add or edit a commentator */
+  const da=$("dca");
+  function authorDlg(a){eA=a||null;$("dcat").textContent=a?"Edit commentator":"Add a commentator";$("dcas").textContent=a?"Save":"Add commentator";$("dcad").hidden=!a;
+    $("dcan").value=a?a.name:"";$("dcaw").value=a&&a.work||"";da.showModal();$("dcan").focus()}
+  function saveA(){
+    const name=$("dcan").value.trim(),work=$("dcaw").value.trim();if(!name){toast("Enter the author’s name");$("dcan").focus();return}
+    if(eA){const a=A().find(z=>z.id===eA.id);if(a){Object.assign(a,{name,work,edited:Date.now()});D.com.books.forEach(b=>{if(b.aid===a.id)b.author=name})}persist("com");da.close();X.render();return}
+    const same=A().find(z=>z.name.toLowerCase()===name.toLowerCase()&&(z.work||"").toLowerCase()===work.toLowerCase());
+    const a=same||{id:uid(),name,work,edited:Date.now()};if(!same)A().push(a);
+    open.add(a.id);saveF();persist("com");da.close();X.render();addArt(a.id)}
+  $("comadd").onclick=()=>authorDlg();$("dcax").onclick=()=>da.close();$("dcas").onclick=saveA;
+  da.addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.tagName==="INPUT"){e.preventDefault();saveA()}});
+  $("dcad").onclick=()=>{
+    const a=eA,n=arts(a.id);if(n.length&&!confirm("Remove "+a.name+" and "+n.length+(n.length===1?" article":" articles")+" with your notes?"))return;
+    D.com.authors=A().filter(z=>z.id!==a.id);D.com.books=D.com.books.filter(b=>b.aid!==a.id);persist("com");da.close();X.render();$("comfolio").closest(".cp").classList.remove("nopen");
+    toast("Removed "+a.name,()=>{putBack(A(),A().length,a);n.forEach(b=>putBack(D.com.books,D.com.books.length,b));persist("com");X.render()})};
+
+  /* add an article: chosen from the Summa, or with a title of your own */
+  const dr=$("dcr"),sp=$("dcrp"),sq=$("dcrq"),sa=$("dcra");
+  const opt=(s,v,t)=>{const o=el("option",null,t);o.value=v;s.append(o)};
+  SUMMA.forEach(x=>opt(sp,x.id,x.n));opt(sp,OWN,"Something else (my own title)");
+  const fillA=()=>{sa.textContent="";opt(sa,"","The whole question");SD[sp.value][sq.value-1][1].forEach((t,i)=>opt(sa,i+1,"a. "+(i+1)+" · "+t))};
+  const fillQ=()=>{const own=sp.value===OWN;$("dcrs").hidden=own;$("dcro").hidden=!own;if(own)return;sq.textContent="";SD[sp.value].forEach((q,i)=>opt(sq,i+1,"Q. "+(i+1)+" · "+q[0]));fillA();sa.value="1"};
+  sp.onchange=()=>{fillQ();if(sp.value===OWN)$("dcrn").focus()};sq.onchange=()=>{fillA();sa.value="1"};
+  function addArt(aid){
+    forA=A().find(z=>z.id===aid);if(!forA)return;$("dcrw").textContent=forA.name+(forA.work?", "+forA.work:"");$("dcrn").value="";
+    /* start at the article after the last one added for this commentator */
+    const L=arts(aid).filter(b=>b.ref),c=L.find(b=>b.id===act())||L[L.length-1];let [p,q,a]=c?c.ref.split(":").map(Number):[1,1,0];a=(a||0)+1;
+    if(a>SD[p][q-1][1].length){if(q<SD[p].length){q++;a=1}else a--}
+    sp.value=String(p);fillQ();sq.value=String(q);fillA();sa.value=String(a);dr.showModal();sp.focus()}
+  function saveR(){
+    let title,cite="",ref="";
+    if(sp.value===OWN){title=$("dcrn").value.trim();if(!title){toast("Enter a title");$("dcrn").focus();return}}
+    else{const p=sp.value,q=+sq.value,a=+sa.value||0,Q=SD[p][q-1];ref=p+":"+q+(a?":"+a:"");cite="ST "+part(p).c+", q. "+q+(a?", a. "+a:"");title=a?Q[1][a-1]:Q[0]}
+    dr.close();const ex=ref&&D.com.books.find(b=>b.aid===forA.id&&b.ref===ref);
+    if(ex){X.open(ex.id);toast("You already have this article. Opened it.");return}
+    const id=uid();D.com.books.push({id,aid:forA.id,author:forA.name,title,cite,ref,status:"",trad:"",html:"",tags:[],added:new Date().toISOString(),edited:Date.now()});
+    $("coms").value="";persist("com");X.open(id);const ed=document.querySelector("#comfolio .ed");if(ed)ed.focus({preventScroll:true})}
+  $("dcrx").onclick=()=>dr.close();$("dcrv").onclick=saveR;$("dcrn").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();saveR()}});
+  X.addNew=()=>{norm();const c=D.com.books.find(b=>b.id===act()),a=c?c.aid:A().length===1?A()[0].id:null;a?addArt(a):authorDlg()};
+  return X;
+})();
 /* ---------- Bible commentary: notes kept by chapter ---------- */
 const BCREF=(()=>{
   const SEC={law:["Pentateuch","#9a6b47"],hist:["Historical books","#4f8a5f"],wis:["Wisdom books","#c9a034"],proph:["Prophets","#b0443d"],gosp:["Gospels and Acts","#5b86a8"],epis:["Epistles","#6a68b0"],rev:["Revelation","#a85b8a"]};
@@ -1172,9 +1151,10 @@ function mergeState(k,l,c,mine,base,both){
   const o=Object.assign({},c,l),arr=x=>Array.isArray(x)?x:[];
   if(k==="quotes"){o.quotes=mergeList(arr(l.quotes),arr(c.quotes),mine,base,false);o.topics=[...new Set([...arr(c.topics),...arr(l.topics)])]}
   else o.books=mergeList(arr(l.books),arr(c.books),mine,base,both);
+  if(k==="com")o.authors=mergeList(arr(l.authors),arr(c.authors),mine,base,false);
   if(k==="read"){o.bible={};[c.bible,l.bible].forEach(b=>{for(const n in b||{})o.bible[n]=[...new Set([...(o.bible[n]||[]),...b[n]])]})}
   return o}
-function rerender(){renderMy();renderBible();refreshQ();renderQ();CP.render();NUR.render();SUM.render();BC.render()}
+function rerender(){refreshQ();renderQ();CP.render();SUM.render();COM.render();BC.render()}
 async function legacyQuotes(){
   try{
     const a=await sb.from("quotes").select("id,data"),b=await sb.from("topics").select("topics").maybeSingle();
@@ -1309,13 +1289,12 @@ document.addEventListener("click",e=>{const a=e.target.closest&&e.target.closest
   const sc=new Map();
   const plain=h=>{if(!h)return"";let s=sc.get(h);if(s===undefined){if(sc.size>3000)sc.clear();s=strip(h.replace(/<\/(p|div|li|h[1-6]|blockquote|tr|td)>|<br\s*\/?>/gi," ")).replace(/\s+/g," ").trim();sc.set(h,s)}return s};
   const uniq=a=>{const seen=new Set(),o=[];a.forEach(x=>{x=(x||"").trim();const k=x.toLowerCase();if(x&&!seen.has(k)){seen.add(k);o.push(x)}});return o};
-  const KIND={commonplace:"Commonplace",nursing:"Nursing",summa:"Summa",bible:"Bible commentary"};
-  const SRC={commonplace:["cp",()=>CP,"folio"],nursing:["nur",()=>NUR,"nfolio"],summa:["summa",()=>SUMX,"sfolio"],bible:["bc",()=>BC,"bcfolio"]};
+  const KIND={commonplace:"Commonplace",summa:"Summa",commentaries:"Commentary",bible:"Bible commentary"};
+  const SRC={commonplace:["cp",()=>CP,"folio"],commentaries:["com",()=>COM,"comfolio"],summa:["summa",()=>SUMX,"sfolio"],bible:["bc",()=>BC,"bcfolio"]};
   function items(){
     const out=[];
     D.quotes.quotes.forEach(q=>out.push({kind:"Quote",view:"quotes",id:q.id,title:(q.saint||"Unknown")+(q.source?" — "+q.source:""),sub:"",body:(q.text||"").replace(/\s+/g," ").trim(),extra:q.notes||"",tags:uniq([q.topic].concat(q.tags||[])),when:q.created||0,raw:q.text||""}));
-    for(const v in SRC)(D[SRC[v][0]].books||[]).forEach(b=>out.push({kind:KIND[v],view:v,id:b.id,title:b.title||"Untitled",sub:b.author||"",body:plain(b.html),extra:"",tags:uniq(b.tags||[]),when:b.edited||Date.parse(b.added)||0}));
-    D.read.books.forEach(b=>out.push({kind:"Reading list",view:"reading",id:b.id,title:b.t||"Untitled",sub:b.a||"",body:"",extra:"",tags:[],when:0,nolib:true}));
+    for(const v in SRC)(D[SRC[v][0]].books||[]).forEach(b=>out.push({kind:KIND[v],view:v,id:b.id,title:b.title||"Untitled",sub:[b.author,b.cite].filter(Boolean).join(" · "),body:plain(b.html),extra:"",tags:uniq(b.tags||[]),when:b.edited||Date.parse(b.added)||0}));
     return out;
   }
   const toks=q=>q.toLowerCase().replace(/#/g," ").split(/\s+/).filter(Boolean);
@@ -1337,7 +1316,6 @@ document.addEventListener("click",e=>{const a=e.target.closest&&e.target.closest
   function go(it,T){
     shut();
     if(it.view==="quotes"){["qft","qfs","qfv"].forEach(i=>$(i).value="");tagF="";$("qs").value=(it.raw||"").split("\n")[0].trim().slice(0,70);show("quotes");renderQ();window.scrollTo(0,0);return}
-    if(it.view==="reading"){show("reading");const b=document.querySelector('.sub button[data-r="my"]');if(b)b.click();$("bs").value=it.title;renderMy();window.scrollTo(0,0);return}
     const s=SRC[it.view];show(it.view);window.scrollTo(0,0);
     if(!s[1]().open(it.id)){toast("That note is no longer there");return}
     try{const ed=document.querySelector("#"+s[2]+" .ed");
@@ -1382,22 +1360,22 @@ document.addEventListener("click",e=>{const a=e.target.closest&&e.target.closest
 
   /* quick note */
   const dn=$("dn"),dns=$("dns"),esc=x=>x.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
-  function dnSync(){const q=dns.value==="q";["dnti","dna","dntg"].forEach(i=>$(i).closest(".fld").hidden=q);$("dnal").textContent=dns.value==="nur"?"Course or source (optional)":dns.value==="bc"?"Book of the Bible (optional, filled in from the title)":"Author (optional)";$("dnbl").textContent=q?"Quote (the AI will fill in the saint, source and topic)":"Note"}
-  const curKind=()=>{const b=document.querySelector('nav button[aria-selected="true"]'),v=b?b.dataset.v:"";return v==="nursing"?"nur":v==="quotes"?"q":v==="bible"?"bc":"cp"};
-  function openDn(k){dns.value=k||"cp";["dnti","dna","dnb","dntg"].forEach(i=>$(i).value="");dnSync();dn.showModal();(dns.value==="q"?$("dnb"):$("dnti")).focus()}
+  function dnSync(){const q=dns.value==="q";["dnti","dna","dntg"].forEach(i=>$(i).closest(".fld").hidden=q);$("dnal").textContent=dns.value==="bc"?"Book of the Bible (optional, filled in from the title)":"Author (optional)";$("dnbl").textContent=q?"Quote (the AI will fill in the saint, source and topic)":"Note"}
+  const curKind=()=>{const b=document.querySelector('nav button[aria-selected="true"]'),v=b?b.dataset.v:"";return v==="commentaries"?"com":v==="quotes"?"q":v==="bible"?"bc":"cp"};
+  function openDn(k){if(k==="com"){COM.addNew();return}dns.value=k||"cp";["dnti","dna","dnb","dntg"].forEach(i=>$(i).value="");dnSync();dn.showModal();(dns.value==="q"?$("dnb"):$("dnti")).focus()}
   dns.onchange=dnSync;$("qn").onclick=()=>openDn(curKind());$("dnx").onclick=()=>dn.close();
   $("dnsv").onclick=()=>{
     const k=dns.value,body=$("dnb").value;
     if(k==="q"){if(!body.trim()){toast("Enter the quote first");$("dnb").focus();return}dn.close();show("quotes");openQ(null);$("fq").value=body.trim();return}
     const ti=$("dnti").value.trim();if(!ti&&!body.trim()){toast("Add a title or some text");return}
-    const X=k==="nur"?NUR:k==="bc"?BC:CP,html=body.split(/\r?\n/).map(l=>"<p>"+(l.trim()?esc(l):"<br>")+"</p>").join("");
+    const X=k==="bc"?BC:CP,html=body.split(/\r?\n/).map(l=>"<p>"+(l.trim()?esc(l):"<br>")+"</p>").join("");
     const tags=$("dntg").value.split(",").map(x=>x.trim()).filter(Boolean);
     let ttl=ti||body.trim().split(/\n/)[0].slice(0,60),au=$("dna").value.trim();
     if(k==="bc"){const r=BCREF.parse(ttl);if(r){ttl=BCREF.title(r.book,r.ch);au=r.book.n}}
     const id=X.add(ttl,body.trim()?html:"",au,tags);
     if(k==="bc")BCREF.tidy(id);
-    dn.close();const v=k==="nur"?"nursing":k==="bc"?"bible":"commonplace";show(v);X.open(id);toast("Note added");
-    const t=document.querySelector("#"+(k==="nur"?"nfolio":k==="bc"?"bcfolio":"folio")+" .ti");if(t&&!body.trim())t.focus();
+    dn.close();const v=k==="bc"?"bible":"commonplace";show(v);X.open(id);toast("Note added");
+    const t=document.querySelector("#"+(k==="bc"?"bcfolio":"folio")+" .ti");if(t&&!body.trim())t.focus();
   };
   dn.addEventListener("keydown",e=>{if(e.key==="Enter"&&(e.ctrlKey||e.metaKey)){e.preventDefault();$("dnsv").click()}});
 
@@ -1427,7 +1405,7 @@ document.addEventListener("click",e=>{const a=e.target.closest&&e.target.closest
   const show0=show;show=function(v){show0(v);if(v==="library")renderLib()};
   const rr=rerender;rerender=function(){rr();if(!$("v-library").hidden)renderLib()};
   /* remember when a note was last edited */
-  const p0=persist;persist=function(k){try{const v={cp:"commonplace",nur:"nursing",summa:"summa",bc:"bible"}[k];if(v){const id=SRC[v][1]().active(),b=D[k].books.find(x=>x.id===id);if(b)b.edited=Date.now()}}catch(e){}p0(k)};
+  const p0=persist;persist=function(k){try{const v={cp:"commonplace",summa:"summa",com:"commentaries",bc:"bible"}[k];if(v){const id=SRC[v][1]().active(),b=D[k].books.find(x=>x.id===id);if(b)b.edited=Date.now()}}catch(e){}p0(k)};
 
   /* export every note as one Markdown file */
   function md(html){
@@ -1449,7 +1427,8 @@ document.addEventListener("click",e=>{const a=e.target.closest&&e.target.closest
   $("nexp").onclick=()=>{
     let o="# Scriptorium notes\n\nExported "+new Date().toLocaleDateString()+"\n\n";
     if(D.quotes.quotes.length){o+="## Saints’ Quotes\n\n";D.quotes.quotes.forEach(q=>{o+="> "+(q.text||"").trim().split("\n").join("\n> ")+"\n\n— "+(q.saint||"Unknown")+(q.source?", "+q.source:"")+"\n\n";const m=uniq([q.topic].concat(q.tags||[]));if(m.length)o+="Topics and tags: "+m.join(", ")+"\n\n";if(q.notes)o+=q.notes+"\n\n"})}
-    [["Commonplace book","cp"],["Nursing notes","nur"],["Summa","summa"],["Bible commentary","bc"]].forEach(([n,k])=>{const B=D[k].books||[];if(!B.length)return;o+="## "+n+"\n\n";B.forEach(b=>{o+="### "+(b.title||"Untitled")+(b.author?" ("+b.author+")":"")+"\n\n";if((b.tags||[]).length)o+="Tags: "+b.tags.join(", ")+"\n\n";const m=md(b.html);if(m)o+=m+"\n\n"})});
+    [["Commonplace book","cp"],["Nursing notes","nur"],["Summa","summa"],["Commentaries on the Summa","com"],["Bible commentary","bc"]].forEach(([n,k])=>{const B=D[k].books||[];if(!B.length)return;o+="## "+n+"\n\n";B.forEach(b=>{o+="### "+(b.title||"Untitled")+(b.author?" ("+b.author+(b.cite?", "+b.cite:"")+")":"")+"\n\n";if((b.tags||[]).length)o+="Tags: "+b.tags.join(", ")+"\n\n";const m=md(b.html);if(m)o+=m+"\n\n"})});
+    if((D.read.books||[]).length){o+="## Reading list\n\n";D.read.books.forEach(b=>o+="- "+b.t+(b.a?" ("+b.a+")":"")+(b.d?", finished":"")+"\n");o+="\n"}
     save("scriptorium-notes.md",o,"text/markdown");
   };
 
@@ -1507,8 +1486,8 @@ document.addEventListener("keydown",e=>{if(e.key==="Escape"&&document.body.class
 if("serviceWorker"in navigator)addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));
 try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist()}catch(e){}
 loadLocal();
-renderMy();renderBible();refreshQ();renderQ();CP.render();NUR.render();SUM.render();BC.render();
-const h=(location.hash||"").slice(1);if(["reading","quotes","commonplace","nursing","summa","bible","library"].includes(h))show(h);
+refreshQ();renderQ();CP.render();SUM.render();COM.render();BC.render();
+const h=(location.hash||"").slice(1);if(["quotes","commonplace","summa","commentaries","bible","library"].includes(h))show(h);
 
 </script>
 </body>

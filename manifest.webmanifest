@@ -1,7 +1,7 @@
 {
   "name": "Scriptorium",
   "short_name": "Scriptorium",
-  "description": "Reading tracker, saints' quote library, commonplace book and nursing notes.",
+  "description": "Saints’ quote library, commonplace book, and notes on the Summa, its commentators and the Bible.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
