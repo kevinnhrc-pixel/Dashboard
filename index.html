@@ -73,6 +73,7 @@ nav button:focus-visible{outline-offset:-3px}
 nav button:hover{background:var(--soft);color:var(--ink)}
 nav button[aria-selected="true"]{background:var(--hl);color:var(--acc);font-weight:700}
 #otabs{order:10;flex:1 0 100%;min-width:0;display:flex;gap:.35rem;overflow-x:auto;scrollbar-width:thin;padding:.2rem 0 .3rem}
+.otl{flex:none;align-self:center;font-size:.9rem;color:var(--mute);padding:0 .3rem}
 .ot{display:flex;flex:0 0 auto;align-items:center;max-width:17rem;border:1px solid var(--line);border-radius:var(--r);background:var(--surf)}
 .ot.on{border-color:var(--acc)}.ot.on .otn{color:var(--acc);font-weight:700}
 .otn{min-width:0;min-height:2.3rem;padding:.2rem 0 .2rem .8rem;border:0;background:none;font-size:.94rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -495,11 +496,13 @@ function tabClose(t){
 const shortCite=c=>(c||"").replace(/^ST /,"");
 function tabName(t,b){return t.k==="summa"?"Summa "+shortCite(b.author):t.k==="com"?b.author+" · "+(b.cite?shortCite(b.cite):b.title):b.title||"Untitled"}
 function tabsDraw(){
-  const box=$("otabs"),L=otabs.filter(tabNote),k=curKey(),a=k&&VIEWS[k]().active();box.hidden=L.length<2;box.textContent="";if(L.length<2)return;
+  const box=$("otabs"),L=otabs.filter(tabNote),k=curKey(),a=k&&VIEWS[k]().active();box.hidden=!L.length;box.textContent="";if(!L.length)return;
+  box.append(el("span","otl","Open notes"));
   L.forEach(t=>{const b=tabNote(t),on=t.k===k&&t.id===a,w=el("div","ot"+(on?" on":"")),g=el("button","otn",tabName(t,b)),x=el("button","otx","×");
     g.type=x.type="button";g.title=b.title||"";if(on)g.setAttribute("aria-current","true");x.setAttribute("aria-label","Close "+tabName(t,b));
     g.onclick=()=>tabGo(t);x.onclick=()=>tabClose(t);w.append(g,x);box.append(w);
     if(on&&box.scrollWidth>box.clientWidth)box.scrollLeft=w.offsetLeft-box.offsetLeft-20});
+  if(L.length===1)box.append(el("span","otl","Open another note and it gets its own tab here."));
 }
 /* ---------- side by side: the same site twice, each half with its own tabs ---------- */
 const frames=()=>[...document.querySelectorAll("#panes iframe")];
