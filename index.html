@@ -72,6 +72,20 @@ nav button{display:flex;align-items:center;gap:.45rem;white-space:nowrap;min-hei
 nav button:focus-visible{outline-offset:-3px}
 nav button:hover{background:var(--soft);color:var(--ink)}
 nav button[aria-selected="true"]{background:var(--hl);color:var(--acc);font-weight:700}
+#otabs{order:10;flex:1 0 100%;min-width:0;display:flex;gap:.35rem;overflow-x:auto;scrollbar-width:thin;padding:.2rem 0 .3rem}
+.ot{display:flex;flex:0 0 auto;align-items:center;max-width:17rem;border:1px solid var(--line);border-radius:var(--r);background:var(--surf)}
+.ot.on{border-color:var(--acc)}.ot.on .otn{color:var(--acc);font-weight:700}
+.otn{min-width:0;min-height:2.3rem;padding:.2rem 0 .2rem .8rem;border:0;background:none;font-size:.94rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.otx{flex:none;width:2.2rem;height:2.3rem;border:0;background:none;color:var(--mute);font-size:1.2rem;line-height:1}.otx:hover{color:var(--ink)}
+.otn:focus-visible,.otx:focus-visible{outline-offset:-3px}
+#sbs{order:3;display:inline-flex;align-items:center;gap:.45rem;min-height:2.6rem}#pcl{display:none;order:6;font-size:1.4rem;line-height:1}
+/* side by side */
+#panes{display:flex;gap:1px;flex:1;min-height:0;background:var(--edge)}#panes iframe{flex:1 1 0;min-width:0;height:100%;border:0;background:var(--bg)}
+body.split{display:flex;flex-direction:column;height:100vh;height:100dvh;overflow:hidden}
+.split main,.split nav,.split .gs,.split .qn,.split #otabs{display:none}
+.split header{width:100%;max-width:none;padding:.5rem 1rem;border-bottom:1px solid var(--line)}.split header h1{flex:1;font-size:1.25rem}
+[data-pane] header h1,[data-pane] #sbs,[data-pane] .fbtn,[data-pane] #thm,[data-pane] footer{display:none}
+[data-pane] #pcl{display:block}[data-pane] .gs{order:2;flex:1 1 8rem;max-width:none}
 #gsr{position:absolute;left:0;right:0;top:calc(100% + 4px);z-index:50;max-height:70vh;overflow:auto;background:var(--surf);border:1px solid var(--line);border-radius:var(--r);box-shadow:0 10px 30px rgba(0,0,0,.2)}
 .gsh{padding:.5rem 1rem;font-size:.88rem;color:var(--mute)}
 .gso{padding:.7rem 1rem;border-top:1px solid var(--soft);cursor:pointer}
@@ -218,6 +232,7 @@ dialog textarea{min-height:9rem;font:1.12rem/1.6 var(--fr)}
 
 /* ---------- phones ---------- */
 @media (max-width:820px){
+  html:not([data-pane]) body:not(.split) #sbs{display:none}
   header{padding:.7rem 1rem 0}header h1{flex:1}
   .gs{order:6;flex:1 0 100%;max-width:none}
   .fpan{right:1rem;top:3.8rem}
@@ -254,6 +269,8 @@ dialog textarea{min-height:9rem;font:1.12rem/1.6 var(--fr)}
 <a class="skip" href="#main">Skip to content</a>
 <header>
   <button class="btn qn" id="qn" title="Add a note or quote (n)" aria-label="New note">+<span class="qnl"> New note</span></button>
+  <button class="sm" id="sbs" aria-pressed="false"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M12 5v14"/></svg><span>Side by side</span></button>
+  <button class="thm" id="pcl" aria-label="Close this side" title="Close this side">×</button>
   <button class="thm" id="thm" aria-label="Toggle light or dark">☾</button>
   <button class="thm fbtn" id="fbtn" aria-label="Font and text size" aria-expanded="false" aria-controls="fpan">Aa</button>
   <div class="fpan" id="fpan" hidden>
@@ -288,7 +305,9 @@ dialog textarea{min-height:9rem;font:1.12rem/1.6 var(--fr)}
     <button role="tab" data-v="bible" aria-selected="false"><svg class="ic" viewBox="0 0 24 24"><path d="M5 4h12a2 2 0 0 1 2 2v14H7a2 2 0 0 1-2-2zM12 7v7M9.5 10h5"/></svg>Bible</button>
     <button role="tab" data-v="library" aria-selected="false"><svg class="ic" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg>Library</button>
   </nav>
+  <div id="otabs" role="group" aria-label="Open notes" hidden></div>
 </header>
+<div id="panes" hidden></div>
 <main id="main" tabindex="-1">
 <section id="v-quotes"><div class="pt" role="heading" aria-level="2">Saints’ Quotes</div>
   <div id="qotd"></div>
@@ -411,16 +430,39 @@ function toast(m,undo){const t=$("toast");t.textContent=m;t.classList.toggle("ac
   t.classList.add("on");clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove("on","act"),undo?8000:2200)}
 /* put a deleted item back where it was */
 const putBack=(a,i,x)=>{if(!a.some(z=>z.id===x.id))a.splice(Math.min(i,a.length),0,x)};
+/* this page can also run as one half of the side-by-side view */
+const PANE=new URLSearchParams(location.search).get("pane")||"";
+if(PANE)document.documentElement.dataset.pane=PANE;
 let fullAt=0;
+/* raw[k] = the stored text this window last wrote or read; unsaved[k] = this window has work the storage could not hold */
+const raw={},unsaved={};
 function saveLocal(k){
-  try{localStorage.setItem(KEYS[k],JSON.stringify(D[k]));return true}
-  catch(e){if(Date.now()-fullAt>30000){fullAt=Date.now();setTimeout(()=>toast("This browser’s storage is full. Use “Back up everything” now."),0)}return false}
+  try{const t=JSON.stringify(D[k]);localStorage.setItem(KEYS[k],t);raw[k]=t;delete unsaved[k];return true}
+  catch(e){unsaved[k]=1;if(Date.now()-fullAt>30000){fullAt=Date.now();setTimeout(()=>toast("This browser’s storage is full. Use “Back up everything” now."),0)}return false}
 }
+/* take in a newer version, keeping the same objects so an open editor stays connected to its note; returns the ids that changed */
+function adopt(k,st){
+  const ch=new Set(),cur=D[k];
+  for(const f of new Set([...Object.keys(cur),...Object.keys(st)])){
+    if(!Array.isArray(st[f])||f==="topics"){if(f in st)cur[f]=st[f];else if(!Array.isArray(cur[f]))delete cur[f];continue}
+    const old=new Map((Array.isArray(cur[f])?cur[f]:[]).map(x=>[x.id,x]));
+    cur[f]=st[f].map(n=>{const o=old.get(n.id);if(!o){ch.add(n.id);return n}old.delete(n.id);
+      if(JSON.stringify(o)!==JSON.stringify(n)){ch.add(n.id);for(const p in o)if(!(p in n))delete o[p];Object.assign(o,n)}return o});
+    old.forEach((_,id)=>ch.add(id))}
+  return ch}
+const VIEWS={cp:()=>CP,summa:()=>SUM,com:()=>COM,bc:()=>BC};
+function refresh(k,ch){if(k==="quotes"){refreshQ();renderQ()}else if(VIEWS[k])VIEWS[k]().sync(ch);tabsDraw()}
+/* pick up what another window of this site has saved */
+const waiting={};let waitT=0;
+function readLocal(k){delete waiting[k];if(unsaved[k])return;
+  try{const t=localStorage.getItem(KEYS[k]);if(!t||t===raw[k])return;const st=JSON.parse(t);if(!st||typeof st!=="object")return;raw[k]=t;const ch=adopt(k,st);refresh(k,ch)}catch(e){}}
+const readWaiting=()=>{clearTimeout(waitT);waitT=0;Object.keys(waiting).forEach(readLocal)};
+const readAll=()=>Object.keys(KEYS).forEach(readLocal);
 function persist(k){
   saveLocal(k);
   queuePush(k);
 }
-function loadLocal(){for(const k in KEYS){try{const r=localStorage.getItem(KEYS[k]);if(r){const p=JSON.parse(r);if(p&&typeof p==="object")D[k]=Object.assign(D[k],p)}}catch(e){}}}
+function loadLocal(){for(const k in KEYS){try{const r=localStorage.getItem(KEYS[k]);if(r){const p=JSON.parse(r);if(p&&typeof p==="object"){D[k]=Object.assign(D[k],p);raw[k]=r}}}catch(e){}}}
 
 /* ---------- tabs ---------- */
 function show(v){
@@ -430,8 +472,61 @@ function show(v){
   ["quotes","commonplace","summa","commentaries","bible","library"].forEach(x=>$("v-"+x).hidden=x!==v);
   const nv=document.querySelector("nav"),tb=nv.querySelector('[data-v="'+v+'"]');
   if(tb&&nv.scrollWidth>nv.clientWidth){const n=nv.getBoundingClientRect(),t=tb.getBoundingClientRect();nv.scrollLeft+=t.left-n.left-(n.width-t.width)/2}
-  try{history.replaceState(null,"","#"+v)}catch(e){}
+  setHash();tabsDraw();
 }
+/* ---------- open notes: a tab for each note you open ---------- */
+const NOTEV={cp:"commonplace",summa:"summa",com:"commentaries",bc:"bible"},TKEY=PANE?"lib-tabs-"+PANE:"lib-tabs",TST=PANE?"sessionStorage":"localStorage",TMAX=8;
+let otabs=[];try{const t=JSON.parse(window[TST].getItem(TKEY)||"[]");if(Array.isArray(t))otabs=t.filter(x=>x&&VIEWS[x.k])}catch(e){}
+const curView=()=>{const b=document.querySelector('nav button[aria-selected="true"]');return b?b.dataset.v:"quotes"};
+const curKey=()=>Object.keys(NOTEV).find(k=>NOTEV[k]===curView());
+const tabNote=t=>D[t.k].books.find(b=>b.id===t.id);
+const saveTabs=()=>{try{window[TST].setItem(TKEY,JSON.stringify(otabs))}catch(e){}};
+/* the address remembers the open note, so reloading brings it back */
+function setHash(){const v=curView(),k=curKey(),id=k&&VIEWS[k]().active(),on=id&&otabs.some(t=>t.k===k&&t.id===id);
+  try{history.replaceState(null,"","#"+v+(on?"/"+encodeURIComponent(id):""))}catch(e){}}
+function openHash(h){const i=h.indexOf("/"),v=i<0?h:h.slice(0,i),k=Object.keys(NOTEV).find(x=>NOTEV[x]===v);
+  if(!$("v-"+v))return false;show(v);if(i>0&&k)try{VIEWS[k]().open(decodeURIComponent(h.slice(i+1)))}catch(e){}return true}
+function tabOpen(k,id){if(!id)return;otabs=otabs.filter(tabNote);if(!otabs.some(t=>t.k===k&&t.id===id)){otabs.push({k,id});if(otabs.length>TMAX)otabs.shift()}saveTabs();setHash();tabsDraw()}
+function tabGo(t){show(NOTEV[t.k]);VIEWS[t.k]().open(t.id)}
+function tabClose(t){
+  const L=otabs.filter(tabNote),i=L.indexOf(t),cur=curKey()===t.k&&VIEWS[t.k]().active()===t.id;
+  otabs=L.filter(x=>x!==t);saveTabs();
+  if(cur&&otabs.length)tabGo(otabs[Math.min(i,otabs.length-1)]);else{setHash();tabsDraw()}}
+const shortCite=c=>(c||"").replace(/^ST /,"");
+function tabName(t,b){return t.k==="summa"?"Summa "+shortCite(b.author):t.k==="com"?b.author+" · "+(b.cite?shortCite(b.cite):b.title):b.title||"Untitled"}
+function tabsDraw(){
+  const box=$("otabs"),L=otabs.filter(tabNote),k=curKey(),a=k&&VIEWS[k]().active();box.hidden=L.length<2;box.textContent="";if(L.length<2)return;
+  L.forEach(t=>{const b=tabNote(t),on=t.k===k&&t.id===a,w=el("div","ot"+(on?" on":"")),g=el("button","otn",tabName(t,b)),x=el("button","otx","×");
+    g.type=x.type="button";g.title=b.title||"";if(on)g.setAttribute("aria-current","true");x.setAttribute("aria-label","Close "+tabName(t,b));
+    g.onclick=()=>tabGo(t);x.onclick=()=>tabClose(t);w.append(g,x);box.append(w);
+    if(on&&box.scrollWidth>box.clientWidth)box.scrollLeft=w.offsetLeft-box.offsetLeft-20});
+}
+/* ---------- side by side: the same site twice, each half with its own tabs ---------- */
+const frames=()=>[...document.querySelectorAll("#panes iframe")];
+const paneHash=f=>{try{return(f.contentWindow.location.hash||"").slice(1)}catch(e){return""}};
+const splitOn=()=>document.body.classList.contains("split");
+const keepSplit=()=>{try{splitOn()?sessionStorage.setItem("lib-split",JSON.stringify(frames().map(paneHash))):sessionStorage.removeItem("lib-split")}catch(e){}};
+function splitOpen(l,r){
+  if(splitOn())return;const box=$("panes");box.textContent="";
+  [["left",l],["right",r]].forEach(([n,h])=>{const f=el("iframe");f.title=n==="left"?"Left side":"Right side";f.src=location.pathname+"?pane="+n+"#"+(h||"summa");box.append(f)});
+  document.body.classList.remove("fs");document.body.classList.add("split");box.hidden=false;splitBtn()}
+function splitStart(){
+  const l=(location.hash||"#summa").slice(1),L=otabs.filter(tabNote),k=curKey(),a=k&&VIEWS[k]().active();
+  /* beside a Summa page put the last commentary you opened, and the other way round */
+  const want=k==="summa"?"com":"summa",oth=L.filter(t=>!(t.k===k&&t.id===a)),cn=k==="com"&&D.com.books.find(b=>b.id===a),
+    /* first choice: notes on the very same article */
+    m=k==="summa"?(oth.find(x=>x.k==="com"&&tabNote(x).ref===a)||D.com.books.filter(b=>a&&b.ref===a).map(b=>({k:"com",id:b.id}))[0]):cn&&cn.ref&&D.summa.books.some(b=>b.id===cn.ref)?{k:"summa",id:cn.ref}:null,
+    t=m||oth.filter(x=>x.k===want).pop()||oth.pop();
+  try{sessionStorage.setItem("lib-tabs-left",JSON.stringify(otabs));sessionStorage.setItem("lib-tabs-right",JSON.stringify(t?[t]:[]))}catch(e){}
+  splitOpen(l,t?NOTEV[t.k]+"/"+encodeURIComponent(t.id):NOTEV[want])}
+function splitEnd(keep){
+  const F=frames(),h=paneHash(F[keep==="right"?1:0]);
+  try{["left","right"].forEach(n=>JSON.parse(sessionStorage.getItem("lib-tabs-"+n)||"[]").forEach(t=>{if(VIEWS[t.k]&&!otabs.some(x=>x.k===t.k&&x.id===t.id))otabs.push(t)}))}catch(e){}
+  otabs=otabs.slice(-TMAX);document.body.classList.remove("split");$("panes").hidden=true;$("panes").textContent="";keepSplit();readAll();saveTabs();openHash(h||"summa");splitBtn()}
+function splitBtn(){const o=splitOn();$("sbs").setAttribute("aria-pressed",o);$("sbs").lastChild.textContent=o?"One page":"Side by side"}
+$("sbs").onclick=()=>splitOn()?splitEnd("left"):splitStart();
+$("pcl").onclick=()=>{try{parent.splitEnd(PANE==="left"?"right":"left")}catch(e){}};
+addEventListener("pagehide",()=>{if(splitOn())keepSplit()});
 document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>show(b.dataset.v));
 
 function stepper(o,cb){const w=el("span","step"),m=el("button",null,"−"),p=el("button",null,"+");m.type=p.type="button";m.setAttribute("aria-label","Fewer reads");p.setAttribute("aria-label","More reads");
@@ -578,7 +673,7 @@ function fold(ed,b){tagHeadings(ed);foldMap(ed,b);if(normalize(ed)){tagHeadings(
 function mkCP(K,IDS,L,TR){
 let cActive=null,cTerm="",qpOpen=false,qpT=0,editId=null,lastId=null;
 /* phones show either the list or one note */
-const pane=on=>{$(IDS.folio).closest(".cp").classList.toggle("nopen",on);if(matchMedia("(max-width:820px)").matches)scrollTo(0,0)};
+const pane=on=>{if(on)tabOpen(K,cActive);$(IDS.folio).closest(".cp").classList.toggle("nopen",on);if(matchMedia("(max-width:820px)").matches)scrollTo(0,0)};
 const hasText=h=>{const d=el("div");d.innerHTML=h||"";d.querySelectorAll("h1,h2,h3,h4,h5").forEach(n=>n.remove());return !!(d.textContent.trim()||d.querySelector("img"))};
 /* author folders: which are open is remembered on this device */
 const FK="lib-folders-"+K;let openF=new Set();try{openF=new Set(JSON.parse(localStorage.getItem(FK)||"[]"))}catch(e){}
@@ -854,7 +949,7 @@ $(IDS.add).onclick=()=>{
 };
 
 
-return{list:cList,folio:cFolio,active:()=>cActive,open(id){const b=D[K].books.find(x=>x.id===id);if(!b)return false;cTerm="";const s=$(IDS.search);if(s)s.value="";cActive=id;openFor(b);cList();cFolio();pane(true);return true},add(title,html,author,tags){const b={id:uid(),title:title,author:author||"",status:L.states[0],trad:"",html:html||"",tags:tags||[],added:new Date().toISOString(),edited:Date.now()};D[K].books.push(b);persist(K);return b.id},render(){if(!D[K].books.some(b=>b.id===cActive))cActive=(!L.shelf&&D[K].books[0])?D[K].books[0].id:null;openFor(D[K].books.find(b=>b.id===cActive));cList();cFolio()}}}
+return{list:cList,folio:cFolio,active:()=>cActive,open(id){const b=D[K].books.find(x=>x.id===id);if(!b)return false;cTerm="";const s=$(IDS.search);if(s)s.value="";cActive=id;openFor(b);cList();cFolio();pane(true);return true},add(title,html,author,tags){const b={id:uid(),title:title,author:author||"",status:L.states[0],trad:"",html:html||"",tags:tags||[],added:new Date().toISOString(),edited:Date.now()};D[K].books.push(b);persist(K);return b.id},sync(ch){if(cActive&&!D[K].books.some(b=>b.id===cActive)){pane(false);this.render();return}if(!cActive&&!L.shelf){this.render();return}cList();if(!cActive||ch.has(cActive))cFolio()},render(){if(!D[K].books.some(b=>b.id===cActive))cActive=(!L.shelf&&D[K].books[0])?D[K].books[0].id:null;openFor(D[K].books.find(b=>b.id===cActive));cList();cFolio()}}}
 const CP=mkCP("cp",{tabs:"ctabs",folio:"folio",search:"cs",add:"cadd"},{none:"No books to show.",pick:"Select a book from the shelf.",bare:"The shelf is bare. Add a book to begin your first commonplace page.",title:"Book title",by:"by",auth:"Author",states:["reading","finished"],stepper:true,cat:"Tradition",rm:"Remove book",p1:"Book title",p2:"Author (optional)",group:true,qx:true},TRAD);
 let curCP=CP;
 /* ---------- backup ---------- */
@@ -867,7 +962,7 @@ $("bkf").onchange=e=>{
     if(!confirm("Replace everything on this device with this backup?"))return;
     for(const k in KEYS)D[k]=d[k]||(k==="nur"||k==="bc"||k==="com"?{books:[]}:D[k]);
     for(const k in KEYS)persist(k);
-    refreshQ();renderQ();CP.render();SUM.render();COM.render();BC.render();toast("Backup restored");
+    rerender();tabsDraw();toast("Backup restored");
   }catch(x){toast("That file is not a Scriptorium backup")}e.target.value=""};
   r.readAsText(f);
 };
@@ -1104,18 +1199,22 @@ const BC=mkCP("bc",{tabs:"bctabs",folio:"bcfolio",search:"bcs",add:"bcadd"},{non
 
 const SB_URL="https://lalyidesfkmjdaudqcjf.supabase.co",SB_KEY="sb_publishable_3W2DDVkK483oo23uY97B9A_YtsgT3GD";
 let sb=null,me=null;const tm={};
-try{if(window.supabase)sb=window.supabase.createClient(SB_URL,SB_KEY)}catch(e){}
+try{if(window.supabase&&!PANE)sb=window.supabase.createClient(SB_URL,SB_KEY)}catch(e){}
 const status=t=>$("sy").textContent=t;
 /* S is kept in this browser so unsynced work survives a reload:
    dirty[k] = edits not yet in the cloud, at[k] = the cloud version this device last matched, sent[k] = the last upload attempted */
 const SYK="lib-sync";let S={user:null,at:{},sent:{},dirty:{}};
-try{const r=JSON.parse(localStorage.getItem(SYK)||"null");if(r&&typeof r==="object")S=Object.assign(S,r)}catch(e){}
-const saveS=()=>{try{localStorage.setItem(SYK,JSON.stringify(S))}catch(e){}};
-/* one sync step at a time */
+/* several windows share S, so always re-read it just before changing it */
+let sBad=false;
+const loadS=()=>{if(sBad)return;try{const r=JSON.parse(localStorage.getItem(SYK)||"null");if(r&&typeof r==="object")S=Object.assign({user:null,at:{},sent:{},dirty:{}},r)}catch(e){}};
+const saveS=()=>{try{localStorage.setItem(SYK,JSON.stringify(S));sBad=false}catch(e){sBad=true}};
+loadS();
+/* one sync step at a time, across every open window */
 let chain=Promise.resolve(),retryT=0;
-const run=f=>chain=chain.then(f).catch(syncFail);
+const run=f=>chain=chain.then(()=>{const g=()=>{loadS();return f()};return navigator.locks?navigator.locks.request("lib-sync",g):g()}).catch(syncFail);
 const isDirty=()=>Object.keys(S.dirty).length>0;
-function queuePush(k){S.dirty[k]=(S.dirty[k]||0)+1;saveS();if(!me)return;clearTimeout(tm[k]);tm[k]=setTimeout(()=>{tm[k]=0;run(()=>push(k))},700)}
+function queuePush(k){loadS();S.dirty[k]=(S.dirty[k]||0)+1;saveS();arm(k)}
+function arm(k){if(!me)return;clearTimeout(tm[k]);tm[k]=setTimeout(()=>{tm[k]=0;if(waiting[k])readLocal(k);run(()=>push(k))},700)}
 function flush(){if(!me)return;for(const k in tm)if(tm[k]){clearTimeout(tm[k]);tm[k]=0;run(()=>push(k))}}
 function syncFail(e){
   if(!me)return;const off=navigator.onLine===false;
@@ -1132,10 +1231,10 @@ async function push(k){
   const c=await sb.from("scriptorium").select("updated_at").eq("key",k).maybeSingle();if(c.error)throw c.error;
   if(me!==user)return;
   if(c.data&&!known(k,c.data.updated_at))return pull();
-  const v=S.dirty[k],at=new Date().toISOString();S.sent[k]=at;saveS();
+  loadS();readLocal(k);const v=S.dirty[k],at=new Date().toISOString();S.sent[k]=at;saveS();
   const r=await sb.from("scriptorium").upsert({user_id:user,key:k,state:D[k],updated_at:at},{onConflict:"user_id,key"});
   if(r.error)throw r.error;if(me!==user)return;
-  S.at[k]=at;if(S.dirty[k]===v)delete S.dirty[k];saveS();synced();
+  loadS();S.at[k]=at;if(S.dirty[k]===v)delete S.dirty[k];saveS();synced();
 }
 /* combine two versions of one section: nothing that exists on only one side is dropped */
 function mergeList(L,C,mine,base,both){
@@ -1168,21 +1267,23 @@ async function pull(){
   if(!sb||!me)return;const user=me;
   const r=await sb.from("scriptorium").select("key,state,updated_at");if(r.error)throw r.error;
   if(me!==user)return;
-  const other=S.user&&S.user!==me;if(other){S.at={};S.sent={}}S.user=me;
   const have={};(r.data||[]).forEach(x=>have[x.key]=x);
-  let changed=false;
+  readAll();if(!have.quotes){await legacyQuotes();if(me!==user)return}
+  loadS();readAll();
+  const other=S.user&&S.user!==me;if(other){S.at={};S.sent={}}S.user=me;
+  if(!have.quotes){saveLocal("quotes");refresh("quotes",new Set())}
   for(const k in KEYS){
     const c=have[k],d=!!S.dirty[k];
-    if(!c){if(k==="quotes"){await legacyQuotes();changed=true}S.dirty[k]=S.dirty[k]||1;continue}
+    if(!c){S.dirty[k]=S.dirty[k]||1;continue}
     if(known(k,c.updated_at)){S.at[k]=c.updated_at;continue}
     const st=c.state&&typeof c.state==="object"?c.state:{},base=S.at[k];
-    if(!d&&(base||other))D[k]=Object.assign(k==="read"?{books:[],bible:{}}:k==="quotes"?{quotes:[],topics:[]}:{books:[]},st);
-    else{D[k]=mergeState(k,D[k],st,d,base?Date.parse(base):0,!!base||fresh);if(d||JSON.stringify(D[k])!==JSON.stringify(st))S.dirty[k]=(S.dirty[k]||0)+1}
-    changed=true;
+    const blank=k==="read"?{books:[],bible:{}}:k==="quotes"?{quotes:[],topics:[]}:k==="com"?{authors:[],books:[]}:{books:[]};let ch;
+    if(!d&&(base||other))ch=adopt(k,Object.assign(blank,st));
+    else{const mg=mergeState(k,D[k],st,d,base?Date.parse(base):0,!!base||fresh),same=JSON.stringify(mg)===JSON.stringify(st);ch=adopt(k,mg);if(d||!same)S.dirty[k]=(S.dirty[k]||0)+1}
+    refresh(k,ch);
     if(saveLocal(k))S.at[k]=c.updated_at;else{delete S.at[k];S.sent[k]=c.updated_at}
   }
   fresh=false;saveS();
-  if(changed)rerender();
   for(const k of Object.keys(S.dirty))if(k in KEYS)await push(k);
   synced();
 }
@@ -1207,6 +1308,16 @@ if(sb){
   document.addEventListener("visibilitychange",()=>{if(document.hidden)flush();else if(me)run(pull)});
   addEventListener("pagehide",flush);addEventListener("online",()=>{if(me)run(pull)});
 }
+
+/* ---------- several windows of this site stay in step ---------- */
+addEventListener("storage",e=>{
+  if(e.key===SYK){loadS();if(me)for(const k in S.dirty)if(k in KEYS&&!tm[k])arm(k);return}
+  for(const k in KEYS)if(e.key===KEYS[k]){waiting[k]=1;if(!waitT)waitT=setTimeout(readWaiting,120);return}
+  try{if(e.key==="lib-text"&&e.newValue){Object.assign(TX,JSON.parse(e.newValue));applyTx(false)}
+    if(e.key==="lib-theme"&&e.newValue)setTh(e.newValue)}catch(x){}
+});
+addEventListener("focus",readAll);addEventListener("pageshow",readAll);
+document.addEventListener("visibilitychange",()=>{if(!document.hidden)readAll()});
 
 /* ---------- AI auto-fill for quotes ---------- */
 (()=>{
@@ -1404,6 +1515,7 @@ document.addEventListener("click",e=>{const a=e.target.closest&&e.target.closest
   $("lbm").onclick=()=>{lbShown+=100;renderLib()};
   const show0=show;show=function(v){show0(v);if(v==="library")renderLib()};
   const rr=rerender;rerender=function(){rr();if(!$("v-library").hidden)renderLib()};
+  const rf=refresh;refresh=function(k,ch){rf(k,ch);if(!$("v-library").hidden)renderLib()};
   /* remember when a note was last edited */
   const p0=persist;persist=function(k){try{const v={cp:"commonplace",summa:"summa",com:"commentaries",bc:"bible"}[k];if(v){const id=SRC[v][1]().active(),b=D[k].books.find(x=>x.id===id);if(b)b.edited=Date.now()}}catch(e){}p0(k)};
 
@@ -1487,7 +1599,8 @@ if("serviceWorker"in navigator)addEventListener("load",()=>navigator.serviceWork
 try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist()}catch(e){}
 loadLocal();
 refreshQ();renderQ();CP.render();SUM.render();COM.render();BC.render();
-const h=(location.hash||"").slice(1);if(["quotes","commonplace","summa","commentaries","bible","library"].includes(h))show(h);
+openHash((location.hash||"").slice(1)||"quotes")||show("quotes");
+if(!PANE)try{const p=JSON.parse(sessionStorage.getItem("lib-split")||"null");if(p&&innerWidth>820)splitOpen(p[0],p[1]);else sessionStorage.removeItem("lib-split")}catch(e){}
 
 </script>
 </body>
