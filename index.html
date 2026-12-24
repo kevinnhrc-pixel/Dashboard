@@ -425,9 +425,9 @@ const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 const KEYS={read:"lib-read",quotes:"lib-quotes",cp:"lib-cp",nur:"lib-nur",summa:"lib-summa",bc:"lib-bc",com:"lib-com"};
 const D={read:{books:[],bible:{}},quotes:{quotes:[],topics:[]},cp:{books:[]},nur:{books:[]},summa:{books:[]},bc:{books:[]},com:{authors:[],books:[]}};
 
-function toast(m,undo){const t=$("toast");t.textContent=m;t.classList.toggle("act",!!undo);
-  if(undo){const b=el("button",null,"Undo");b.type="button";b.onclick=()=>{t.classList.remove("on","act");undo()};t.append(b)}
-  t.classList.add("on");clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove("on","act"),undo?8000:2200)}
+function toast(m,undo,label){const t=$("toast");t.textContent=m;t.classList.toggle("act",!!undo);
+  if(undo){const b=el("button",null,label||"Undo");b.type="button";b.onclick=()=>{t.classList.remove("on","act");undo()};t.append(b)}
+  t.classList.add("on");clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove("on","act"),label?60000:undo?8000:2200)}
 /* put a deleted item back where it was */
 const putBack=(a,i,x)=>{if(!a.some(z=>z.id===x.id))a.splice(Math.min(i,a.length),0,x)};
 /* this page can also run as one half of the side-by-side view */
@@ -1595,7 +1595,13 @@ document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!fpan.hidden){fpan.
 applyTx(false);
 
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&document.body.classList.contains("fs")){document.body.classList.remove("fs");curCP.folio()}});
-if("serviceWorker"in navigator)addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));
+if("serviceWorker"in navigator)addEventListener("load",()=>navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).catch(()=>{}));
+/* offer a refresh when a newer version of the site has been published */
+if(!PANE){let last=0;const mine=Date.parse(document.lastModified);
+  const check=async()=>{if(document.hidden||Date.now()-last<60000)return;last=Date.now();
+    try{const x=await fetch(location.pathname,{method:"HEAD",cache:"no-cache"}),t=Date.parse(x.headers.get("last-modified"));
+      if(x.ok&&t-mine>1500)toast("A new version of Scriptorium is ready.",()=>location.reload(),"Refresh")}catch(e){}};
+  addEventListener("load",()=>setTimeout(check,1500));document.addEventListener("visibilitychange",check);addEventListener("focus",check)}
 try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist()}catch(e){}
 loadLocal();
 refreshQ();renderQ();CP.render();SUM.render();COM.render();BC.render();
